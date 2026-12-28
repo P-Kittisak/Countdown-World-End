@@ -1,0 +1,30 @@
+import { TALK_COST, type Line, type Spot, type Stage } from './types';
+
+type Facts = ReadonlySet<string>;
+
+export const fits = (facts: Facts, c: { needs?: string[]; not?: string[] }) =>
+  (c.needs ?? []).every((f) => facts.has(f)) && !(c.not ?? []).some((f) => facts.has(f));
+
+export const linesFor = (lines: Line[], facts: Facts) => lines.filter((l) => fits(facts, l));
+
+export const spotsIn = (stage: Stage, view: string, facts: Facts): Spot[] =>
+  stage.spots.filter((s) => s.view === view && fits(facts, { needs: s.after }));
+
+export interface Answer { lines: Line[]; gives: string[]; cost: number; opens: boolean }
+
+/** What happens when the player touches a spot, given what they already know. */
+export function look(stage: Stage, facts: Facts, talked: Facts, id: string): Answer {
+  const spot = stage.spots.find((s) => s.id === id);
+  const found = spot?.looks.find((l) => fits(facts, l));
+  if (!spot || !found) throw new Error(`Stage ${stage.id} has no answer for spot ${id}`);
+  return {
+    lines: linesFor(found.lines, facts),
+    gives: (found.gives ?? []).filter((f) => !facts.has(f)),
+    cost: spot.person && !talked.has(id) ? TALK_COST : 0,
+    opens: !!found.opens,
+  };
+}
+
+export const goalsDone = (stage: Stage, facts: Facts) => stage.goals.every((g) => facts.has(g.fact));
+export const secretFound = (stage: Stage, facts: Facts) => stage.secret.needs.every((f) => facts.has(f));
+export const hintFor = (stage: Stage, facts: Facts) => stage.hints.find((h) => fits(facts, h))?.text ?? '';

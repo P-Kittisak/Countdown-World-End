@@ -1,0 +1,17 @@
+{
+  "master": "output/khim/khim-2002.png",
+  "crop": [196, 0, 512],
+  "face": [[361, 236], [371, 206], [398, 203], [426, 209], [437, 236], [455, 241], [472, 236], [478, 207], [505, 199], [528, 203], [537, 226], [538, 262], [532, 296], [512, 331], [482, 352], [453, 370], [424, 352], [394, 330], [372, 301], [360, 268]],
+  "feather": 3,
+  "seed": 21,
+  "takes": 2,
+  "denoise": 0.55,
+  "character": "masterpiece, best quality, newest, safe, 1girl, solo, close-up portrait, original character, adult 25-year-old Thai woman with a soft youthful feminine face, light tan skin, dark brown hair with choppy bangs and a messy low side ponytail tied with an orange band, large bright amber eyes with detailed irises, navy blue jacket. Very thin delicate lineart, soft cel shading with gentle gradients, television anime key visual quality, plain light grey background.",
+  "negative": "worst quality, low quality, blurry, artist name, text, watermark, mole, child, nsfw, 3d, realistic, thick lips, lipstick, sweatdrop, tears, red mark, large nose shadow, forehead mark, bindi, glasses, pale skin",
+  "expressions": {
+    "serious": { "prompt": "Serious, determined and focused, eyebrows lowered and slightly drawn together, steady strong gaze at viewer, firm closed mouth.", "avoid": "smile, blush, scared" },
+    "worried": { "prompt": "Worried and uneasy, inner eyebrows raised, eyes looking down to the side, small slightly open mouth with downturned corners.", "avoid": "smile, crying, angry" },
+    "smile": { "prompt": "Warm relieved closed-mouth smile, corners of the mouth clearly turned up, relaxed eyebrows, soft light blush, eyes open looking at viewer.", "avoid": "sad, frown, open mouth, smug" },
+    "surprised": { "prompt": "Surprised, eyes wide open with small pupils, eyebrows raised high, small round open mouth.", "avoid": "smile, screaming, sad" }
+  }
+}

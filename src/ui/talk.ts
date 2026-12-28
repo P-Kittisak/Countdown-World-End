@@ -1,0 +1,118 @@
+import { sound } from '../audio';
+import { settings } from '../engine/settings';
+import type { Face, Line, Who } from '../engine/types';
+import { NAMES } from '../story';
+import { art, h, icon, jasmine } from './dom';
+
+/** Who has a drawing, and which one. */
+const BODY: Partial<Record<Who, string>> = { khim: 'khim', nam: 'nam', pao: 'nam', soi: 'soi', arthit: 'arthit' };
+const body = (who: Who, face: Face) => (who === 'khim' ? art(`people/khim-${face}`) : BODY[who] ? art(`people/${BODY[who]}`) : '');
+
+/** Thai vowels and tone marks sit on the letter before them, so typing steps by whole letters. The pattern is for browsers without a segmenter. */
+const split = (text: string): string[] => ('Segmenter' in Intl
+  ? [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(text)].map((s) => s.segment)
+  : text.match(/[\s\S][\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]*/g) ?? []);
+
+/** Shows lines one at a time. The first tap finishes the line, the next one moves on. */
+export class Talk {
+  readonly el: HTMLButtonElement;
+  readonly cast = h('div', { className: 'cast', ariaHidden: 'true' });
+  private readonly name = h('b', { className: 'talk-name' });
+  private readonly text = h('p', { className: 'talk-text' });
+  private readonly bust = h('i', { className: 'bust' });
+  private readonly paper = h('div', { className: 'paper', hidden: true });
+  private face: Face = 'neutral';
+  private tap: (() => void) | null = null;
+  private timer = 0;
+  private turn = 0;
+
+  /** big: characters stand in the scene. Otherwise only a small portrait shows beside the words. */
+  constructor(private readonly root: HTMLElement, private readonly big: boolean) {
+    this.el = h('button', { className: `talk${big ? ' big' : ''}`, type: 'button', hidden: true, attrs: { 'aria-live': 'polite' } },
+      this.bust, h('span', { className: 'talk-words' }, this.name, this.text), jasmine('talk-next'));
+    this.el.onclick = () => this.tap?.();
+    root.append(this.cast, this.paper, this.el);
+  }
+
+  setFace(face: Face): void { this.face = face; }
+
+  /** Anywhere on the scene counts as a tap while someone talks. */
+  poke(): boolean {
+    if (!this.tap) return false;
+    this.tap();
+    return true;
+  }
+
+  async say(lines: Line[]): Promise<void> {
+    if (!lines.length) return;
+    const turn = ++this.turn;
+    this.el.hidden = false;
+    this.root.classList.add('talking');
+    this.el.focus({ preventScroll: true });
+    for (const line of lines) {
+      await this.one(line);
+      if (turn !== this.turn) return;
+    }
+    this.end();
+  }
+
+  /** Clears the words away, also in the middle of a line. */
+  end(): void {
+    this.turn++;
+    this.stop();
+    this.root.classList.remove('talking');
+    this.el.hidden = true;
+    this.paper.hidden = true;
+    this.cast.replaceChildren();
+  }
+
+  stop(): void { clearInterval(this.timer); this.tap = null; }
+
+  private one(line: Line): Promise<void> {
+    const { who, text } = line;
+    if (line.face) this.face = line.face;
+    this.el.dataset.who = who;
+    this.name.replaceChildren(...(who === 'radio' || who === 'speaker' ? [icon('radio')] : []), who === 'story' ? '' : NAMES[who]);
+    this.show(who);
+    this.paper.hidden = who !== 'note';
+    if (who === 'note') { this.paper.textContent = text; sound.play('paper'); }
+    if (who === 'radio') sound.play('squelch');
+    if (who === 'speaker') sound.play('chime');
+
+    return new Promise((next) => {
+      const finish = () => { this.stop(); this.text.textContent = text; this.el.classList.add('ready'); this.tap = () => { this.tap = null; sound.play('next'); next(); }; };
+      this.el.classList.remove('ready');
+      const letters = split(text);
+      if (!settings.textSpeed || who === 'note') { finish(); return; }
+      // The full line is laid out from the start so words never jump to the next row while typing.
+      const said = document.createTextNode('');
+      const rest = h('span', { className: 'unsaid', textContent: text });
+      this.text.replaceChildren(said, rest);
+      let i = 0;
+      this.tap = finish;
+      this.timer = window.setInterval(() => {
+        i++;
+        said.data = letters.slice(0, i).join('');
+        rest.textContent = letters.slice(i).join('');
+        if (i % 3 === 1) sound.play(who === 'radio' || who === 'speaker' ? 'typeFar' : 'type');
+        if (i >= letters.length) finish();
+      }, settings.textSpeed);
+    });
+  }
+
+  private show(who: Who): void {
+    const src = body(who, this.face);
+    this.bust.hidden = this.big || !src;
+    this.bust.dataset.who = who;
+    this.bust.style.backgroundImage = src ? `url("${src}")` : '';
+    if (!this.big) return;
+    // Khim stays on stage while the radio talks; anyone else replaces her.
+    if (!src) { this.cast.classList.add('listening'); return; }
+    this.cast.classList.remove('listening');
+    const old = this.cast.firstElementChild as HTMLImageElement | null;
+    if (old?.dataset.who === who) { old.src = src; return; }
+    this.cast.replaceChildren(h('img', { src, alt: '', data: { who } }));
+  }
+}
+
+export const preloadFaces = (faces: Face[]) => faces.forEach((f) => { new Image().src = art(`people/khim-${f}`); });

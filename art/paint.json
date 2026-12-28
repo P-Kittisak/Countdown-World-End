@@ -1,0 +1,244 @@
+{
+ "kan": {
+  "image": "output/cg-kids/cg-kids-3004.png",
+  "crop": [
+   700,
+   210,
+   340,
+   270
+  ],
+  "mask": [
+   [
+    846,
+    250
+   ],
+   [
+    935,
+    250
+   ],
+   [
+    950,
+    330
+   ],
+   [
+    952,
+    467
+   ],
+   [
+    762,
+    467
+   ],
+   [
+    772,
+    408
+   ],
+   [
+    796,
+    352
+   ],
+   [
+    822,
+    300
+   ]
+  ],
+  "fill": [
+   {
+    "poly": [
+     [
+      840,
+      282
+     ],
+     [
+      906,
+      276
+     ],
+     [
+      914,
+      320
+     ],
+     [
+      932,
+      370
+     ],
+     [
+      934,
+      467
+     ],
+     [
+      800,
+      467
+     ],
+     [
+      812,
+      400
+     ],
+     [
+      836,
+      330
+     ]
+    ],
+    "colour": [
+     128,
+     139,
+     140
+    ]
+   },
+   {
+    "poly": [
+     [
+      766,
+      467
+     ],
+     [
+      776,
+      405
+     ],
+     [
+      800,
+      350
+     ],
+     [
+      836,
+      306
+     ],
+     [
+      842,
+      340
+     ],
+     [
+      826,
+      400
+     ],
+     [
+      812,
+      467
+     ]
+    ],
+    "colour": [
+     191,
+     185,
+     152
+    ]
+   }
+  ],
+  "stick": [
+   {
+    "figure": "nam.webp",
+    "poly": [
+     [
+      583,
+      560
+     ],
+     [
+      600,
+      530
+     ],
+     [
+      665,
+      522
+     ],
+     [
+      745,
+      545
+     ],
+     [
+      752,
+      620
+     ],
+     [
+      735,
+      652
+     ],
+     [
+      725,
+      700
+     ],
+     [
+      772,
+      740
+     ],
+     [
+      777,
+      870
+     ],
+     [
+      745,
+      905
+     ],
+     [
+      700,
+      942
+     ],
+     [
+      560,
+      932
+     ],
+     [
+      530,
+      830
+     ],
+     [
+      533,
+      745
+     ],
+     [
+      560,
+      700
+     ],
+     [
+      590,
+      690
+     ],
+     [
+      600,
+      650
+     ],
+     [
+      583,
+      620
+     ]
+    ],
+    "scale": 0.52,
+    "to": [
+     806,
+     262
+    ],
+    "tint": [
+     0.92,
+     0.86,
+     0.82
+    ],
+    "skin": [
+     0.86,
+     0.72,
+     0.64
+    ]
+   }
+  ],
+  "front": [
+   [
+    [
+     700,
+     467
+    ],
+    [
+     1040,
+     467
+    ],
+    [
+     1040,
+     480
+    ],
+    [
+     700,
+     480
+    ]
+   ]
+  ],
+  "seed": 71,
+  "denoise": 0.45,
+  "feather": 2.5,
+  "prompt": "masterpiece, best quality, newest, safe, original character. The open back of a white pickup truck at dusk. A small 7-year-old Thai boy with a round black bowl cut, a white collared shirt and a yellow backpack smiles gently at the viewer and hugs a green dinosaur plush toy with a yellow belly in front of him. Beside him a woman with glasses in a pale yellow blouse. Warm soft dusk light from behind. Very thin delicate lineart, soft cel shading, television anime key visual quality.",
+  "negative": "worst quality, low quality, blurry, text, watermark, extra arms, extra fingers, bad hands, second dinosaur, crying, scary, nsfw, 3d, realistic, thick outline, spiky hair, white outline, sticker"
+ }
+}
