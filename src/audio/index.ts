@@ -33,6 +33,7 @@ class Sound {
       if (this.ctx.state !== 'running' && !document.hidden) await this.ctx.resume().catch(() => {});
       return;
     }
+    if (typeof AudioContext === 'undefined') return; // the game goes on in silence
     const ctx = new AudioContext();
     const limit = ctx.createDynamicsCompressor();
     limit.threshold.value = -9;
@@ -90,6 +91,9 @@ class Sound {
       if (!level) return;
       this.held.set(name, (it = startHeld(ctx, this.buses!.sfx, name)));
     }
+    // Called on every frame; only a change that can be heard is worth a new entry in the sound's timeline.
+    if (level && Math.abs(level - it.level) < 0.025) return;
+    it.level = level;
     it.gain.gain.setTargetAtTime(level, ctx.currentTime, 0.07);
     if (level) return;
     this.held.delete(name);

@@ -53,10 +53,10 @@ export const MUSIC: Record<string, Piece> = {
   rush: {
     step: 0.25, hold: 16, chords: [[35, 54, 59, 62], [35, 55, 59, 62], [33, 52, 57, 61], [38, 54, 57, 62]],
     play(c, o, at, n, chord, step, tension) {
-      if (n % 4 === 0) tone(c, o, at, { freq: hz(chord[0]!), to: hz(chord[0]! - 5), gain: 0.155 + tension * 0.045, length: 0.32 });
+      if (n % 4 === 0) tone(c, o, at, { freq: hz(chord[0]!), to: hz(chord[0]! - 5), gain: 0.15 + tension * 0.032, length: 0.32 });
       if (n % 16 === 0) pad(c, o, at, chord.slice(1), step * 17, 0.02 + tension * 0.012);
       const run = chord[[1, 3, 2, 3, 1, 2, 3, 2][n % 8]!]!;
-      khim(c, o, at, run + 12, (n % 4 === 0 ? 0.07 : 0.045) * (0.8 + tension * 0.35), 0.7);
+      khim(c, o, at, run + 12, (n % 4 === 0 ? 0.07 : 0.045) * (0.8 + tension * 0.24), 0.7);
       if (tension > 0.35 && n % 2 === 1) puff(c, o, at, { filter: 'highpass', freq: 6500, gain: 0.035 + tension * 0.03, length: 0.035 });
       if (tension > 0.6 && n % 8 === 0) roll(c, o, at, chord[3]! + 24, step * 5, 0.035);
       if (tension > 0.85 && n % 2 === 0) tone(c, o, at, { freq: hz(chord[0]! + 24), type: 'triangle', gain: 0.035, length: 0.16 });

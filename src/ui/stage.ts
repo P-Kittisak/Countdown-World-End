@@ -65,7 +65,7 @@ class StageRun {
     this.watch.observe(this.panel);
     this.reset();
     preloadFaces(['neutral', 'serious', 'worried', 'smile', 'surprised']);
-    for (const v of stage.views) new Image().src = art(`scenes/${v.picture}`);
+    for (const v of stage.views) for (const file of [`scenes/${v.picture}`, ...(v.props ?? []).filter((p) => fits(this.facts, p.when)).map((p) => `people/${p.art}`)]) new Image().src = art(file);
     this.el.addEventListener('click', (e) => { if (!(e.target as Element).closest('button, dialog')) this.small.poke() || this.big.poke(); });
     addEventListener('keydown', this.key);
     this.raf = requestAnimationFrame(this.tick);
@@ -320,7 +320,9 @@ class StageRun {
           if (held >= 1) { release(); caught(); }
         }, 50);
       };
-      ring.onpointerdown = (e) => { ring.setPointerCapture(e.pointerId); turn(); };
+      // Safari takes the focus off a button that the mouse presses, which would count as letting go of the key.
+      ring.onpointerdown = (e) => { e.preventDefault(); ring.setPointerCapture(e.pointerId); turn(); };
+      ring.onmousedown = (e) => e.preventDefault();
       ring.onpointerup = ring.onpointercancel = release;
       ring.onkeydown = (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); turn(); } };
       ring.onkeyup = ring.onblur = release;
@@ -401,6 +403,7 @@ class StageRun {
     if (this.dead) return;
     await this.say(this.small, option.lines);
     if (this.dead) return;
+    this.dim();
     const run = { left: this.clock.left, mistakes: this.mistakes, secret: secretFound(this.stage, this.facts), timed: this.timed };
     const stars = starsFor(this.stage, run);
     this.hooks.finished({ stars, choice: option.id, left: Math.round(run.left), heard: this.heard }, option);
@@ -413,7 +416,7 @@ class StageRun {
     const why = [
       !run.timed ? 'ปิดการจับเวลา' : stars[0] ? `เหลือเวลา ${left} นาที` : `เหลือเวลา ${left} ต้องเหลือ ${minutes(this.stage.timeStar)} ขึ้นไป`,
       run.mistakes ? this.stage.puzzle.slips.replace('{n}', String(run.mistakes)) : this.stage.puzzle.clean,
-      run.secret ? `ความลับ: ${this.stage.secret.name}` : 'ยังมีความลับที่ไม่เจอ',
+      run.secret ? `ความลับ: ${this.stage.secret.name}` : 'ยังมีความ\u2060ลับที่ไม่\u2060เจอ',
     ];
     const last = !!this.stage.epilogue;
     const next = h('button', { className: 'main-button', type: 'button', textContent: last ? 'ดูทั้งชั่วโมง' : 'ดูว่าส่งผลถึงใคร' });
@@ -498,6 +501,12 @@ class StageRun {
     // What hangs in the sky afterwards is not one star any more.
     this.over.querySelectorAll<HTMLElement>('.mali').forEach((m) => m.replaceWith(maliAt([parseFloat(m.style.left), parseFloat(m.style.top)], FLASH_AT - 1)));
     setTimeout(() => light.remove(), 5200);
+  }
+
+  /** Takes the last of the flash away, so it does not lie over what comes next. */
+  private dim(): void {
+    const light = this.el.querySelector<HTMLElement>('.flash');
+    light?.animate([{ opacity: getComputedStyle(light).opacity }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
   }
 
   private toast(text: string, ms = 2600, kind = ''): void {

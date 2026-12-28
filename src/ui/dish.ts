@@ -84,7 +84,7 @@ export function dishView(help: PuzzleHelp): PuzzleView {
       <path class="beam" fill="url(#beam)"/>
       <path d="M0 ${ground}l${w * 0.07} -7 ${w * 0.05} 5 ${w * 0.09} -4 ${w * 0.1} 6 ${w * 0.12} -5 ${w * 0.1} 3 ${w * 0.13} -6 ${w * 0.09} 7 ${w * 0.12} -5 ${w * 0.13} 6V${high}H0z" class="ground"/>
       ${MARKS.map(([m, name, drawing]) => { const x = px(game.where(m * 60))[0]; return `<g transform="translate(${x} ${ground})" class="ground">${drawing}</g><text x="${x}" y="${high - plan.name * 0.35}" font-size="${plan.name}">${name}</text>`; }).join('')}
-      <g class="ship"><circle r="4.500"/><path d="M-19 0h10M9 0h10M-19-5v10M19-5v10"/><text y="${-plan.name * 0.85}" font-size="${plan.name * 0.95}">ฮาร์เบอร์</text></g>
+      <g class="ship"><circle r="4.500"/><path d="M-19 0h10M9 0h10M-19-5v10M19-5v10"/><text y="${-plan.name * 0.85}" font-size="${plan.name}">ฮาร์เบอร์</text></g>
       <g class="ring"><circle r="${plan.ring}"/><path d="M${-plan.ring - 10} 0h20M${plan.ring - 10} 0h20M0 ${-plan.ring - 10}v20M0 ${plan.ring - 10}v20"/><circle r="${plan.ring + 13}" class="hold" pathLength="1" transform="rotate(-90)"/></g>
     </svg>`, 'sky');
     root.removeAttribute('aria-hidden');

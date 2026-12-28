@@ -4,6 +4,9 @@ import type { Face, Line, Stage, Who } from '../engine/types';
 import { CAST, figure } from '../story/cast';
 import { art, h, icon, jasmine, whole } from './dom';
 
+/** How long the flash keeps the stage, in milliseconds. */
+const FLASH_HOLD = 2600;
+
 /** Thai vowels and tone marks sit on the letter before them, so typing steps by whole letters. The pattern is for browsers without a segmenter. */
 const split = (text: string): string[] => ('Segmenter' in Intl
   ? [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(text)].map((s) => s.segment)
@@ -83,6 +86,14 @@ export class Talk {
     return new Promise((next) => {
       const finish = () => { this.stop(); this.text.textContent = text; this.el.classList.add('ready'); this.tap = () => { this.tap = null; sound.play('next'); next(); }; };
       this.el.classList.remove('ready');
+      if (line.flash && !settings.calm) {
+        // Nobody taps this away before the sky has gone dark again.
+        this.tap = null;
+        this.text.textContent = text;
+        const turn = this.turn;
+        setTimeout(() => { if (turn === this.turn) finish(); }, FLASH_HOLD);
+        return;
+      }
       const letters = split(text);
       if (!settings.textSpeed || who === 'note') { finish(); return; }
       // The full line is laid out from the start so words never jump to the next row while typing.

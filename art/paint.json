@@ -1381,5 +1381,73 @@
     "soft": 1
    }
   ]
+ },
+ "stop-khim": {
+  "image": "output/paint/stop-nurse-3.png",
+  "crop": [
+   245,
+   0,
+   250,
+   250
+  ],
+  "mask": [
+   [
+    314,
+    104
+   ],
+   [
+    330,
+    92
+   ],
+   [
+    372,
+    84
+   ],
+   [
+    418,
+    96
+   ],
+   [
+    432,
+    112
+   ],
+   [
+    434,
+    146
+   ],
+   [
+    424,
+    172
+   ],
+   [
+    404,
+    196
+   ],
+   [
+    384,
+    212
+   ],
+   [
+    364,
+    208
+   ],
+   [
+    338,
+    190
+   ],
+   [
+    318,
+    160
+   ],
+   [
+    310,
+    130
+   ]
+  ],
+  "prompt": "masterpiece, best quality, newest, highres, safe. Close-up portrait, 1girl, solo, an adult 25-year-old Thai woman with a soft youthful feminine face, delicate chin, light tan skin, large bright amber eyes with long eyelashes, thin eyebrows, small nose, small gentle closed-mouth smile, dark brown hair with choppy bangs in a low side ponytail tied with an orange band, navy blue rescue jacket, looking at viewer, sunset light. Very thin delicate lineart, soft cel shading, glossy hair highlights, large detailed expressive anime eyes, television anime key visual quality.",
+  "negative": "worst quality, low quality, 1boy, man, male, masculine, square jaw, strong jaw, thick eyebrows, small eyes, half-closed eyes, smug, earrings, beard, adam's apple, realistic, photo, text",
+  "denoise": 0.66,
+  "seed": 61,
+  "feather": 3
  }
 }

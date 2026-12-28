@@ -5,9 +5,11 @@ export async function open(page: Page, settings: Record<string, unknown> = {}, p
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   // A page that dies says why. Error 143 means somebody killed the browser from outside, 'oom' that memory ran out.
-  const cdp = await page.context().browser()!.newBrowserCDPSession();
-  await cdp.send('Target.setDiscoverTargets', { discover: true });
-  cdp.on('Target.targetCrashed', (e) => console.log(`CRASH ${JSON.stringify(e)} at ${new Date().toLocaleTimeString('en-GB')}`));
+  if (page.context().browser()!.browserType().name() === 'chromium') {
+    const cdp = await page.context().browser()!.newBrowserCDPSession();
+    await cdp.send('Target.setDiscoverTargets', { discover: true });
+    cdp.on('Target.targetCrashed', (e) => console.log(`CRASH ${JSON.stringify(e)} at ${new Date().toLocaleTimeString('en-GB')}`));
+  }
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.addInitScript(([s, p]) => {
     if (sessionStorage.getItem('ready')) return;
@@ -22,7 +24,8 @@ export async function open(page: Page, settings: Record<string, unknown> = {}, p
 /** Taps through everything that is being said. */
 export async function listen(page: Page): Promise<void> {
   const talk = page.locator('.talk:visible');
-  for (let i = 0; i < 40 && await talk.count(); i++) await talk.first().click({ timeout: 2000 }).catch(() => {});
+  // The flash cannot be tapped away, so this goes on for a while.
+  for (const until = Date.now() + 12_000; Date.now() < until && await talk.count();) await talk.first().click({ timeout: 2000 }).catch(() => {});
 }
 
 /** Waits for somebody to start talking, then taps through it. */

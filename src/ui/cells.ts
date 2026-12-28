@@ -130,7 +130,7 @@ export function cellsView(help: PuzzleHelp): PuzzleView {
     root = svg(`<svg viewBox="0 0 ${w} ${high}">
       <defs><linearGradient id="mat" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#322a4c"/><stop offset="1" stop-color="#211a38"/></linearGradient></defs>
       <rect width="${w}" height="${high}" rx="4" fill="url(#mat)"/>
-      ${[[0.05, 14], [0.09, 4], [0.89, 4], [0.93, 14]].map(([y, t], i) => `<path d="M0 ${y! * high}H${w}" stroke="${['#c2533f', '#d9a441', '#4b8a7b', '#c2533f'][i]}" stroke-width="${t}" opacity=".4"/>`).join('')}
+      ${[[0.022, 12], [0.047, 3], [0.935, 3], [0.965, 12]].map(([y, t], i) => `<path d="M0 ${y! * high}H${w}" stroke="${['#c2533f', '#d9a441', '#4b8a7b', '#c2533f'][i]}" stroke-width="${t}" opacity=".4"/>`).join('')}
       <path class="cord cord-rim"/><path class="cord"/>
       ${[0, 1, 2].map(phone).join('')}
     </svg>`, 'phones');

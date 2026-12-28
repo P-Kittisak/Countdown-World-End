@@ -14,5 +14,10 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { viewport: { width: 1280, height: 720 } } },
     { name: 'phone', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 } },
+    // WebKit is the engine of Safari and of every browser on an iPhone. Only when asked for: SAFARI=1
+    ...(process.env.SAFARI ? [
+      { name: 'iphone', use: { ...devices['iPhone 14'], deviceScaleFactor: 1 } },
+      { name: 'safari', use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 720 } } },
+    ] : []),
   ],
 });

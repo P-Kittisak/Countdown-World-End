@@ -255,6 +255,21 @@ test('a gate opened too early costs time and never blocks the way', async ({ pag
   await page.locator('.puzzle').waitFor({ state: 'detached', timeout: 8000 });
 });
 
+test('the flash has its moment, and is gone before the result is read', async ({ page }) => {
+  await enter(page, ['kids', 'stop', 'send']);
+  await reach(page, '1-4');
+  await solve(page, '1-4');
+  await choose(page, 'shut');
+  await page.locator('.talk:visible').waitFor();
+  // Somebody who taps as fast as they can.
+  for (let i = 0; i < 60 && !(await page.locator('.flash').count()); i++) await page.locator('.talk:visible').click();
+  for (let i = 0; i < 10; i++) await page.locator('.talk:visible').click();
+  await expect(page.locator('.talk:visible')).toContainText('ฟ้าขาววาบ');
+  await listen(page);
+  await expect(page.locator('.summary')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Number(getComputedStyle(document.querySelector('.flash') ?? document.createElement('i')).opacity || 0)), { timeout: 900 }).toBeLessThan(0.05);
+});
+
 // ---------- the phones
 
 test('the charge can be dragged over, runs hot when shuffled, and can be put back', async ({ page }) => {
@@ -341,6 +356,17 @@ test('the clock stops the moment a puzzle is solved', async ({ page }) => {
   await expect(page.locator('.hud')).toHaveClass(/held/);
 });
 
+test('the charge can be shared out by keyboard alone', async ({ page }) => {
+  await enter(page, ['kids', 'stop', 'send', 'wait']);
+  await reach(page, '1-5');
+  for (const [a, b] of SHARE) {
+    for (const i of [a, b]) { await page.locator(`[data-phone="${i}"]`).focus(); await page.keyboard.press('Enter'); }
+    await page.waitForTimeout(60);
+    await page.locator('.phones:not(.pouring)').waitFor();
+  }
+  await page.locator('.puzzle').waitFor({ state: 'detached' });
+});
+
 test('the hour really runs out', async ({ page }) => {
   await enter(page, ['kids', 'stop', 'send', 'wait']);
   await reach(page, '1-5');
@@ -385,10 +411,10 @@ for (const [id, stage] of Object.entries(STAGES) as [StageId, NonNullable<(typeo
           for (let i = 0; i < 5; i++) {
             await page.mouse.move(width / 2, 150);
             await page.mouse.down();
-            await page.mouse.move(width / 2 + way * width * 0.4, 150, { steps: 3 });
+            for (const far of [0.1, 0.2, 0.3, 0.4]) { await page.mouse.move(width / 2 + way * width * far, 150); await see(); }
+            // The hand stops before it lets go, so the scene does not slide on past anything.
+            await page.mouse.move(width / 2 + way * width * 0.4, 152);
             await page.mouse.up();
-            await page.waitForTimeout(70);
-            await see();
           }
         }
         expect([view.id, all.filter((s) => !reached.has(s))]).toEqual([view.id, []]);

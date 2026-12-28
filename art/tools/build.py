@@ -50,7 +50,7 @@ SCENES = {k: (f"{k}-hd/{k}-hd-1.png", f"{k}/{k}-{seed}.png") for k, seed in {
     "lock": 1002, "control": 1001, "bank": 1012, "mats": 1002, "edge": 1002, "mast": 1001,
 }.items()}
 EVENTS = {"cg-kids": ("cg-kids-hd/cg-kids-hd-1.png", "paint/kan-1.png"), "cg-elders": ("cg-elders-hd/cg-elders-hd-1.png", "cg-elders/cg-elders-2001.png"), "cg-arthit": ("cg-arthit-hd/cg-arthit-hd-1.png", "cg-arthit/cg-arthit-2001.png"),
-          "cg-stop": ("cg-stop-hd/cg-stop-hd-1.png", "paint/stop-nurse-3.png"), "cg-go": ("cg-go-hd/cg-go-hd-1.png", "paint/go-pickup-final.png"), "cg-send": ("cg-send-hd/cg-send-hd-1.png", "paint/send-chin-final.png", "cg-send/cg-send-1001.png"),
+          "cg-stop": ("cg-stop-hd/cg-stop-hd-2.png", "paint/stop-khim-4.png"), "cg-go": ("cg-go-hd/cg-go-hd-1.png", "paint/go-pickup-final.png"), "cg-send": ("cg-send-hd/cg-send-hd-1.png", "paint/send-chin-final.png", "cg-send/cg-send-1001.png"),
           **{k: (f"{k}-hd/{k}-hd-1.png", f"{k}/{k}-{seed}.png") for k, seed in {"cg-light": 1002, "cg-wait": 1003, "cg-shut": 1003, "cg-all": 1001}.items()},
           "cg-chat": ("cg-chat-hd/cg-chat-hd-1.png", "paint/chat-vest-final.png"), "cg-quiet": ("cg-quiet-hd/cg-quiet-hd-1.png", "paint/quiet-sky-final.png")}
 SKIES = {k: (f"{k}/{k}-{seed}.png",) for k, seed in {"col-thai": 1002, "col-japan": 1001, "col-usa": 1002, "col-europe": 1001, "col-orbit": 1002, "col-after": 1001}.items()}

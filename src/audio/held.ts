@@ -8,7 +8,7 @@ export const HELD = {
 } satisfies Record<string, Bed[]>;
 export type Held = keyof typeof HELD | 'carrier';
 
-export interface HeldSound { gain: GainNode; stop(): void }
+export interface HeldSound { gain: GainNode; /** The loudness it is on its way to. */ level: number; stop(): void }
 
 export function startHeld(ctx: Ctx, out: AudioNode, name: Held): HeldSound {
   const gain = ctx.createGain();
@@ -16,7 +16,7 @@ export function startHeld(ctx: Ctx, out: AudioNode, name: Held): HeldSound {
   gain.connect(out);
   if (name !== 'carrier') {
     const stops = HELD[name].map((b) => bed(ctx, gain, b));
-    return { gain, stop: () => { stops.forEach((s) => s()); gain.disconnect(); } };
+    return { gain, level: 0, stop: () => { stops.forEach((s) => s()); gain.disconnect(); } };
   }
   // A thin steady tone with a little life in it: somebody is out there.
   const oscs = [[1046.5, 0.02], [1049, 0.014], [523.25, 0.02]].map(([freq, level]) => {
@@ -28,5 +28,5 @@ export function startHeld(ctx: Ctx, out: AudioNode, name: Held): HeldSound {
     osc.start();
     return osc;
   });
-  return { gain, stop: () => { oscs.forEach((o) => o.stop()); gain.disconnect(); } };
+  return { gain, level: 0, stop: () => { oscs.forEach((o) => o.stop()); gain.disconnect(); } };
 }

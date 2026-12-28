@@ -199,7 +199,7 @@ q::before, q::after { content: none; }
 .stage.puzzling .panel { grid-template-columns: 1fr auto; }
 .puzzle { position: absolute; inset: 0 0 var(--panel, 6rem); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .5rem; padding: 7.6rem 1rem 1.1rem; background: #140e24c4; animation: appear .3s; }
 .puzzle > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3rem 1.4rem; text-align: center; color: var(--dim); }
-.puzzle > header b { padding: .2rem 1.1rem; rotate: -1deg; background: #fbf0d6; color: #33264a; font: 500 1.25rem/1.5 "Mali"; }
+.puzzle > header b { text-wrap: balance; padding: .2rem 1.1rem; rotate: -1deg; background: #fbf0d6; color: #33264a; font: 500 1.25rem/1.5 "Mali"; }
 .bench { min-height: 0; min-width: 0; display: grid; }
 .bench svg { width: 100%; height: 100%; min-height: 0; touch-action: none; overflow: visible; }
 .plate { font: 600 24px "Bai Jamjuree"; fill: var(--cream); text-anchor: middle; }
@@ -413,7 +413,8 @@ input[type="checkbox"] { justify-self: end; width: 1.5rem; height: 1.5rem; accen
   .pickable > .main-button { inset: auto .7rem .6rem 36%; min-height: 2.6rem; padding: .2rem 1rem; }
   .pickable.chosen .pick > span { padding-bottom: 3.6rem; }
 
-  .event-pic { --w: 133cqh; top: 0; }
+  /* the picture ends above the words and melts into the night */
+  .event-pic { --w: 133cqh; top: 0; mask-image: linear-gradient(#000 76%, #0000); }
   .stars { gap: .4rem; }
   .stars li { width: 31%; font-size: .82rem; }
   .summary footer { width: 100%; }

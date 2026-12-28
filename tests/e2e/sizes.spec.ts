@@ -4,7 +4,8 @@ import { begin, choose, collect, connect, enter, hear, listen, open, reach, solv
 // The whole stage on every screen the game promises to fit. Sizes are set here, so one project is enough.
 test.skip(({ viewport }) => viewport!.width < 800, 'sizes are chosen below');
 
-const SIZES = [[1920, 1080], [1280, 720], [390, 844], [360, 640], [844, 390]] as const;
+// 750x340 is a phone on its side with the bars of Safari in the way. SIZES=1080x810,667x331 tries others.
+const SIZES = process.env.SIZES?.split(',').map((s) => s.split('x').map(Number) as [number, number]) ?? [[1920, 1080], [1280, 720], [390, 844], [360, 640], [844, 390], [750, 340], [810, 1080]] as const;
 
 /** Everything that can be read or pressed must lie on the screen. */
 const checker = (page: Page, name: string) => async (where: string) => {

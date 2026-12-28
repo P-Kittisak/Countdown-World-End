@@ -196,7 +196,7 @@ export const stage15: Stage = {
     },
     {
       id: 'all', title: 'ต่อเข้าเสียงตามสาย', detail: 'พูดกับทุกคนที่ยังอยู่ในบ้าน ริมคลอง และบนสะพาน',
-      act: 'เปิดไมค์', art: 'one', ambience: 'mast', picture: 'cg-all', focus: 80, star: [55.5, 15],
+      act: 'เปิดไมค์', art: 'one', ambience: 'mast', picture: 'cg-all', focus: 68, star: [47.5, 12],
       lines: [
         say('speaker', 'เสียงตามสายท่าดาวค่ะ ขณะนี้เวลา 18:57 น.'),
         say('speaker', 'ใครอยู่คนเดียว เดินมาหาไฟได้นะคะ ใครอยู่ด้วยกัน จับมือกันไว้'),

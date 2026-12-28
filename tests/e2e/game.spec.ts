@@ -159,7 +159,8 @@ test('the cables can be placed by tapping and by keyboard', async ({ page }) => 
   await page.locator('.talk:visible').waitFor();
 });
 
-test('running out of time ends once and starts over cleanly', async ({ page }) => {
+test('running out of time ends once and starts over cleanly', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'a faked clock takes minutes here');
   await page.clock.install();
   const errors = await open(page);
   await page.getByRole('button', { name: 'เริ่มชั่วโมงสุดท้าย' }).click();

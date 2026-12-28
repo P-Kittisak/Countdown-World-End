@@ -39,6 +39,11 @@ def place(im, patch, quad, soften=0.6):
     """Lay a flat patch over a tilted four-corner shape: top left, top right, bottom right, bottom left."""
     k = im.width / BASE
     quad = [(x * k, y * k) for x, y in quad]
+    # Shrink most of the way first: otherwise the small marks of Thai letters fall between the pixels.
+    side = lambda a, b: float(np.hypot(b[0] - a[0], b[1] - a[1]))
+    shrink = min(patch.width / max(side(quad[0], quad[1]), side(quad[3], quad[2])), patch.height / max(side(quad[0], quad[3]), side(quad[1], quad[2])))
+    if shrink > 1.4:
+        patch = patch.resize((round(patch.width * 1.4 / shrink), round(patch.height * 1.4 / shrink)), Image.LANCZOS)
     w, h = patch.size
     rows, right = [], []
     for (x, y), (u, v) in zip(quad, [(0, 0), (w, 0), (w, h), (0, h)]):
@@ -252,9 +257,17 @@ def bank(im):
     out.alpha_composite(Image.fromarray(a.round().astype("uint8"), "RGBA").filter(ImageFilter.GaussianBlur(.5 * k)))
     label = Image.new("RGBA", (1000, 150), (170, 208, 230, 0))
     words(ImageDraw.Draw(label), (0, 78), "ระดับน้ำ คืนน้ำท่วมใหญ่", font=font(96), fill=(170, 208, 230, 200), anchor="lm")
-    x0, x1 = 376, 548
-    high = lambda x: 25 * (1 - x / end[0]) / (1 - x0 / end[0])
+    x0, x1 = 376, 556
+    high = lambda x: 31 * (1 - x / end[0]) / (1 - x0 / end[0])
     return place(out.convert("RGB"), label, [(x0, at(x0) - high(x0) - 4), (x1, at(x1) - high(x1) - 3), (x1, at(x1) - 3), (x0, at(x0) - 4)], 0.5)
 
 
-TOUCH = {"bank": bank, "radio": radio, "yard": yard, "cross": cross, "stand": stand, "control": control, "edge": edge, "lock": lock}
+def quiet(im):
+    """A stray dash that the larger redraw left on the orange band."""
+    if im.width == BASE:
+        return im
+    im.paste(im.getpixel((704, 602)), (687, 605, 723, 614))     # the seam's own outline starts at 614
+    return im
+
+
+TOUCH = {"cg-quiet": quiet, "bank": bank, "radio": radio, "yard": yard, "cross": cross, "stand": stand, "control": control, "edge": edge, "lock": lock}
