@@ -2,6 +2,7 @@
 
 Usage: python art/tools/paint.py <name> [takes]     Settings: art/paint.json     Server: COMFY_URL
 Takes land in art/output/paint/<name>-<take>.png.
+       python art/tools/paint.py <name> <take> --patch     covers small marks on a take with the flat colour beside them: <name>-final.png
 """
 import io
 import json
@@ -48,9 +49,24 @@ def prepare(im, cfg):
     return out
 
 
+def patch(im, patches):
+    """Small shapes in the exact colour of a point nearby, for flat areas where a redraw would be too much."""
+    for p in patches:
+        shape = Image.new("L", (im.width * 4, im.height * 4), 0)
+        ImageDraw.Draw(shape).polygon([(x * 4, y * 4) for x, y in p["poly"]], fill=255)
+        im.paste(im.getpixel(tuple(p["from"])), (0, 0), shape.resize(im.size, Image.LANCZOS).filter(ImageFilter.GaussianBlur(p.get("soft", .7))))
+    return im
+
+
 def main():
     name, takes = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 3
     cfg = json.loads((ART / "paint.json").read_text(encoding="utf8"))[name]
+    if "--patch" in sys.argv:
+        # Without a crop there was no redraw: the marks are covered on the drawing itself.
+        out = ART / "output" / "paint"
+        source = out / f"{name}-{takes}.png" if "crop" in cfg else ART / cfg["image"]
+        patch(Image.open(source).convert("RGB"), cfg["patch"]).save(out / f"{name}-final.png")
+        return
     im = Image.open(ART / cfg["image"]).convert("RGB")
     x, y, w, h = cfg["crop"]
     k = (1024 * 1024 / (w * h)) ** 0.5
@@ -82,7 +98,7 @@ def main():
             "decode": node("VAEDecode", samples=["sample", 0], vae=["vae", 0]),
             "save": node("PreviewImage", images=["decode", 0]),
         }
-        jobs.append(json.loads(call("/api/prompt", json.dumps({"prompt": graph}).encode(), {"Content-Type": "application/json"}))["prompt_id"])
+        jobs.append(json.loads(call("/api/prompt", json.dumps({"prompt": graph, "front": True}).encode(), {"Content-Type": "application/json"}))["prompt_id"])
     out = ART / "output" / "paint"
     out.mkdir(parents=True, exist_ok=True)
     for take, job in enumerate(jobs, 1):

@@ -240,5 +240,1146 @@
   "feather": 2.5,
   "prompt": "masterpiece, best quality, newest, safe, original character. The open back of a white pickup truck at dusk. A small 7-year-old Thai boy with a round black bowl cut, a white collared shirt and a yellow backpack smiles gently at the viewer and hugs a green dinosaur plush toy with a yellow belly in front of him. Beside him a woman with glasses in a pale yellow blouse. Warm soft dusk light from behind. Very thin delicate lineart, soft cel shading, television anime key visual quality.",
   "negative": "worst quality, low quality, blurry, text, watermark, extra arms, extra fingers, bad hands, second dinosaur, crying, scary, nsfw, 3d, realistic, thick outline, spiky hair, white outline, sticker"
+ },
+ "arthit-book": {
+  "image": "output/arthit/arthit-1002.png",
+  "crop": [
+   190,
+   270,
+   500,
+   500
+  ],
+  "mask": [
+   [
+    258,
+    484
+   ],
+   [
+    335,
+    466
+   ],
+   [
+    558,
+    466
+   ],
+   [
+    628,
+    484
+   ],
+   [
+    630,
+    600
+   ],
+   [
+    600,
+    716
+   ],
+   [
+    560,
+    732
+   ],
+   [
+    326,
+    732
+   ],
+   [
+    296,
+    716
+   ],
+   [
+    256,
+    600
+   ]
+  ],
+  "fill": [
+   {
+    "poly": [
+     [
+      258,
+      488
+     ],
+     [
+      340,
+      488
+     ],
+     [
+      340,
+      730
+     ],
+     [
+      296,
+      730
+     ],
+     [
+      256,
+      600
+     ]
+    ],
+    "colour": [
+     225,
+     233,
+     230
+    ]
+   },
+   {
+    "poly": [
+     [
+      628,
+      488
+     ],
+     [
+      552,
+      488
+     ],
+     [
+      552,
+      730
+     ],
+     [
+      600,
+      730
+     ],
+     [
+      630,
+      600
+     ]
+    ],
+    "colour": [
+     225,
+     233,
+     230
+    ]
+   },
+   {
+    "poly": [
+     [
+      328,
+      470
+     ],
+     [
+      560,
+      470
+     ],
+     [
+      558,
+      650
+     ],
+     [
+      330,
+      650
+     ]
+    ],
+    "colour": [
+     206,
+     228,
+     236
+    ]
+   },
+   {
+    "poly": [
+     [
+      330,
+      645
+     ],
+     [
+      560,
+      645
+     ],
+     [
+      562,
+      716
+     ],
+     [
+      328,
+      716
+     ]
+    ],
+    "colour": [
+     142,
+     130,
+     118
+    ]
+   },
+   {
+    "poly": [
+     [
+      332,
+      640
+     ],
+     [
+      558,
+      640
+     ],
+     [
+      558,
+      660
+     ],
+     [
+      332,
+      660
+     ]
+    ],
+    "colour": [
+     78,
+     60,
+     52
+    ]
+   },
+   {
+    "poly": [
+     [
+      272,
+      486
+     ],
+     [
+      326,
+      486
+     ],
+     [
+      334,
+      560
+     ],
+     [
+      372,
+      612
+     ],
+     [
+      356,
+      640
+     ],
+     [
+      318,
+      612
+     ],
+     [
+      288,
+      566
+     ]
+    ],
+    "colour": [
+     226,
+     186,
+     156
+    ]
+   },
+   {
+    "poly": [
+     [
+      616,
+      486
+     ],
+     [
+      564,
+      486
+     ],
+     [
+      556,
+      560
+     ],
+     [
+      518,
+      612
+     ],
+     [
+      534,
+      640
+     ],
+     [
+      572,
+      612
+     ],
+     [
+      602,
+      566
+     ]
+    ],
+    "colour": [
+     226,
+     186,
+     156
+    ]
+   },
+   {
+    "poly": [
+     [
+      352,
+      556
+     ],
+     [
+      446,
+      576
+     ],
+     [
+      538,
+      556
+     ],
+     [
+      538,
+      632
+     ],
+     [
+      446,
+      654
+     ],
+     [
+      352,
+      632
+     ]
+    ],
+    "colour": [
+     238,
+     228,
+     204
+    ]
+   },
+   {
+    "poly": [
+     [
+      442,
+      576
+     ],
+     [
+      450,
+      576
+     ],
+     [
+      450,
+      654
+     ],
+     [
+      442,
+      654
+     ]
+    ],
+    "colour": [
+     150,
+     120,
+     92
+    ]
+   }
+  ],
+  "prompt": "masterpiece, best quality, newest, highres, safe, original character. 1man, solo, old man. A thin 71-year-old retired Thai physics teacher in a faded light blue short-sleeved shirt tucked into brown trousers with a dark leather belt. He holds one old open notebook with cream pages in front of his belly with both hands, his thumbs on the pages. Very thin delicate lineart, soft cel shading with gentle gradients, television anime key visual quality. Plain flat light grey background, simple background.",
+  "negative": "worst quality, low quality, blurry, text, letters, box, cardboard box, rope, string, tape, extra fingers, missing fingers, fused fingers, bad hands, extra arms, thick outline, realistic, photo",
+  "denoise": 0.74,
+  "seed": 11,
+  "feather": 3
+ },
+ "arthit-seam": {
+  "image": "output/paint/arthit-book-2.png",
+  "crop": [
+   190,
+   390,
+   500,
+   500
+  ],
+  "mask": [
+   [
+    252,
+    446
+   ],
+   [
+    330,
+    430
+   ],
+   [
+    560,
+    430
+   ],
+   [
+    632,
+    446
+   ],
+   [
+    652,
+    600
+   ],
+   [
+    610,
+    820
+   ],
+   [
+    290,
+    820
+   ],
+   [
+    232,
+    600
+   ]
+  ],
+  "prompt": "masterpiece, best quality, newest, highres, safe, original character. 1man, solo, old man. A thin 71-year-old retired Thai physics teacher in a faded light blue short-sleeved shirt tucked into brown trousers with a dark leather belt. He holds one old open notebook with cream pages in front of his belly with both hands, his thumbs on the pages. Very thin delicate lineart, soft cel shading with gentle gradients, television anime key visual quality. Plain flat light grey background, simple background.",
+  "negative": "worst quality, low quality, blurry, text, letters, box, cardboard box, rope, string, tape, extra fingers, missing fingers, fused fingers, bad hands, extra arms, thick outline, realistic, photo, horizontal seam, cut line, fat belly",
+  "denoise": 0.46,
+  "seed": 21,
+  "feather": 4
+ },
+ "go-pickup": {
+  "image": "output/cg-go/cg-go-1011.png",
+  "crop": [
+   610,
+   130,
+   340,
+   340
+  ],
+  "mask": [
+   [
+    692,
+    192
+   ],
+   [
+    862,
+    192
+   ],
+   [
+    868,
+    352
+   ],
+   [
+    690,
+    352
+   ]
+  ],
+  "fill": [
+   {
+    "poly": [
+     [
+      688,
+      196
+     ],
+     [
+      822,
+      196
+     ],
+     [
+      822,
+      292
+     ],
+     [
+      688,
+      292
+     ]
+    ],
+    "colour": [
+     231,
+     221,
+     224
+    ]
+   },
+   {
+    "poly": [
+     [
+      820,
+      196
+     ],
+     [
+      850,
+      196
+     ],
+     [
+      856,
+      292
+     ],
+     [
+      820,
+      292
+     ]
+    ],
+    "colour": [
+     158,
+     146,
+     150
+    ]
+   },
+   {
+    "poly": [
+     [
+      730,
+      238
+     ],
+     [
+      816,
+      238
+     ],
+     [
+      830,
+      292
+     ],
+     [
+      716,
+      292
+     ]
+    ],
+    "colour": [
+     206,
+     212,
+     226
+    ]
+   },
+   {
+    "poly": [
+     [
+      738,
+      246
+     ],
+     [
+      808,
+      246
+     ],
+     [
+      818,
+      280
+     ],
+     [
+      728,
+      280
+     ]
+    ],
+    "colour": [
+     44,
+     56,
+     70
+    ]
+   },
+   {
+    "poly": [
+     [
+      700,
+      290
+     ],
+     [
+      852,
+      290
+     ],
+     [
+      852,
+      334
+     ],
+     [
+      700,
+      334
+     ]
+    ],
+    "colour": [
+     217,
+     221,
+     233
+    ]
+   },
+   {
+    "poly": [
+     [
+      714,
+      300
+     ],
+     [
+      840,
+      300
+     ],
+     [
+      840,
+      315
+     ],
+     [
+      714,
+      315
+     ]
+    ],
+    "colour": [
+     226,
+     88,
+     24
+    ]
+   },
+   {
+    "poly": [
+     [
+      701,
+      292
+     ],
+     [
+      713,
+      292
+     ],
+     [
+      713,
+      324
+     ],
+     [
+      701,
+      324
+     ]
+    ],
+    "colour": [
+     238,
+     52,
+     30
+    ]
+   }
+  ],
+  "prompt": "masterpiece, best quality, newest, highres, safe. Rear view of an old white Thai pickup truck with an open cargo bed and a small cab, one broad orange stripe across its tailgate and glowing red tail lights, driving away through a narrow wet alley at dusk. Very thin delicate lineart, soft cel shading, painted scenic background, television anime key visual quality.",
+  "negative": "worst quality, low quality, blurry, text, letters, numbers, logo, thick outline, realistic, photo, 3d render, ambulance, van, light bar, siren, people",
+  "denoise": 0.62,
+  "seed": 31,
+  "feather": 2.5,
+  "patch": [
+   {
+    "poly": [
+     [
+      634,
+      331
+     ],
+     [
+      653,
+      331
+     ],
+     [
+      653,
+      350
+     ],
+     [
+      634,
+      350
+     ]
+    ],
+    "from": [
+     640,
+     356
+    ]
+   },
+   {
+    "poly": [
+     [
+      671,
+      399
+     ],
+     [
+      682,
+      399
+     ],
+     [
+      680,
+      420
+     ],
+     [
+      677,
+      464
+     ],
+     [
+      666,
+      464
+     ],
+     [
+      671,
+      420
+     ]
+    ],
+    "from": [
+     650,
+     440
+    ]
+   },
+   {
+    "poly": [
+     [
+      658,
+      462
+     ],
+     [
+      684,
+      462
+     ],
+     [
+      684,
+      486
+     ],
+     [
+      658,
+      486
+     ]
+    ],
+    "from": [
+     650,
+     475
+    ]
+   },
+   {
+    "poly": [
+     [
+      667,
+      386
+     ],
+     [
+      676,
+      388
+     ],
+     [
+      683,
+      394
+     ],
+     [
+      683,
+      402
+     ],
+     [
+      676,
+      402
+     ],
+     [
+      672,
+      394
+     ],
+     [
+      667,
+      391
+     ]
+    ],
+    "from": [
+     654,
+     398
+    ]
+   }
+  ]
+ },
+ "stop-nurse": {
+  "image": "output/cg-stop/cg-stop-1012.png",
+  "crop": [
+   900,
+   300,
+   260,
+   350
+  ],
+  "mask": [
+   [
+    990,
+    326
+   ],
+   [
+    1048,
+    326
+   ],
+   [
+    1064,
+    400
+   ],
+   [
+    1062,
+    480
+   ],
+   [
+    1054,
+    634
+   ],
+   [
+    994,
+    634
+   ],
+   [
+    986,
+    470
+   ],
+   [
+    980,
+    400
+   ]
+  ],
+  "fill": [
+   {
+    "poly": [
+     [
+      1000,
+      334
+     ],
+     [
+      1042,
+      334
+     ],
+     [
+      1046,
+      376
+     ],
+     [
+      1036,
+      382
+     ],
+     [
+      1002,
+      382
+     ],
+     [
+      996,
+      372
+     ]
+    ],
+    "colour": [
+     24,
+     21,
+     28
+    ]
+   },
+   {
+    "poly": [
+     [
+      1004,
+      386
+     ],
+     [
+      1040,
+      384
+     ],
+     [
+      1050,
+      472
+     ],
+     [
+      1046,
+      486
+     ],
+     [
+      1004,
+      488
+     ],
+     [
+      1002,
+      470
+     ]
+    ],
+    "colour": [
+     26,
+     38,
+     68
+    ]
+   },
+   {
+    "poly": [
+     [
+      1002,
+      604
+     ],
+     [
+      1018,
+      604
+     ],
+     [
+      1018,
+      624
+     ],
+     [
+      1002,
+      624
+     ]
+    ],
+    "colour": [
+     222,
+     224,
+     232
+    ]
+   },
+   {
+    "poly": [
+     [
+      1028,
+      606
+     ],
+     [
+      1046,
+      606
+     ],
+     [
+      1048,
+      630
+     ],
+     [
+      1028,
+      630
+     ]
+    ],
+    "colour": [
+     222,
+     224,
+     232
+    ]
+   }
+  ],
+  "prompt": "masterpiece, best quality, newest, highres, safe. Out of focus background figure: 1woman from behind, an emergency nurse with a short black bob haircut, a dark blue vest over light blue scrubs and white sneakers, carrying two white medical bags in front of a white van at dusk, soft blur. Very thin delicate lineart, soft cel shading, painted scenic background, television anime key visual quality.",
+  "negative": "worst quality, low quality, text, letters, nurse cap, hat, barefoot, extra legs, extra arms, thick outline",
+  "denoise": 0.5,
+  "seed": 41,
+  "feather": 3
+ },
+ "send-chin": {
+  "image": "output/cg-send/cg-send-1001.png",
+  "crop": [
+   400,
+   220,
+   190,
+   170
+  ],
+  "mask": [
+   [
+    458,
+    316
+   ],
+   [
+    522,
+    308
+   ],
+   [
+    524,
+    340
+   ],
+   [
+    508,
+    350
+   ],
+   [
+    466,
+    346
+   ],
+   [
+    456,
+    332
+   ]
+  ],
+  "fill": [
+   {
+    "poly": [
+     [
+      464,
+      318
+     ],
+     [
+      519,
+      314
+     ],
+     [
+      517,
+      331
+     ],
+     [
+      508,
+      341
+     ],
+     [
+      494,
+      343.5
+     ],
+     [
+      480,
+      340.5
+     ],
+     [
+      467,
+      331
+     ]
+    ],
+    "colour": [
+     223,
+     163,
+     139
+    ]
+   }
+  ],
+  "prompt": "masterpiece, best quality, newest, highres, safe. Close-up of the lower face of a 71-year-old man with a small grey moustache only, smooth clean-shaven chin without beard, tears on his cheek, speaking. Thin black lineart, soft cel shading, anime style.",
+  "negative": "worst quality, low quality, beard, goatee, chin hair, stubble, text, realistic, photo",
+  "denoise": 0.5,
+  "seed": 51,
+  "feather": 2,
+  "patch": [
+   {
+    "poly": [
+     [
+      548,
+      310
+     ],
+     [
+      567,
+      310
+     ],
+     [
+      567,
+      327
+     ],
+     [
+      548,
+      327
+     ]
+    ],
+    "from": [
+     576,
+     318
+    ],
+    "soft": 1.5
+   }
+  ]
+ },
+ "monk-brows": {
+  "image": "output/monk/monk-1012.png",
+  "patch": [
+   {
+    "poly": [
+     [
+      389.5,
+      128.5
+     ],
+     [
+      389,
+      122
+     ],
+     [
+      394,
+      114.5
+     ],
+     [
+      402,
+      110.5
+     ],
+     [
+      414,
+      107.5
+     ],
+     [
+      422,
+      107
+     ],
+     [
+      427,
+      109
+     ],
+     [
+      432.5,
+      119.5
+     ],
+     [
+      431,
+      122.5
+     ],
+     [
+      412,
+      121.5
+     ],
+     [
+      400,
+      124
+     ]
+    ],
+    "from": [
+     410,
+     104
+    ],
+    "soft": 1.4
+   },
+   {
+    "poly": [
+     [
+      447.5,
+      121.5
+     ],
+     [
+      449,
+      113
+     ],
+     [
+      453,
+      108
+     ],
+     [
+      461,
+      107.5
+     ],
+     [
+      474,
+      109.5
+     ],
+     [
+      482,
+      113.5
+     ],
+     [
+      488,
+      121
+     ],
+     [
+      490.5,
+      128
+     ],
+     [
+      484,
+      128.5
+     ],
+     [
+      470,
+      123.5
+     ],
+     [
+      456,
+      122.5
+     ]
+    ],
+    "from": [
+     466,
+     104
+    ],
+    "soft": 1.4
+   }
+  ]
+ },
+ "quiet-sky": {
+  "image": "output/cg-quiet/cg-quiet-1001.png",
+  "patch": [
+   {
+    "poly": [
+     [
+      678,
+      88
+     ],
+     [
+      700,
+      88
+     ],
+     [
+      700,
+      110
+     ],
+     [
+      678,
+      110
+     ]
+    ],
+    "from": [
+     712,
+     99
+    ],
+    "soft": 2
+   }
+  ]
+ },
+ "chat-vest": {
+  "image": "output/cg-chat/cg-chat-1002.png",
+  "patch": [
+   {
+    "poly": [
+     [
+      396,
+      524
+     ],
+     [
+      438,
+      524
+     ],
+     [
+      438,
+      536
+     ],
+     [
+      396,
+      536
+     ]
+    ],
+    "from": [
+     420,
+     518
+    ],
+    "soft": 1
+   }
+  ]
  }
 }

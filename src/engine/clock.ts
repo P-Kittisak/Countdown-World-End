@@ -1,3 +1,6 @@
+/** Seconds before the end when the last interceptor reaches Mali and every sky on Earth lights up. */
+export const FLASH_AT = 12 * 60;
+
 /** Longest step one frame may take. A hidden tab comes back with minutes at once, and those are not the player's fault. */
 const MAX_STEP = 0.25;
 

@@ -1,12 +1,8 @@
 import { sound } from '../audio';
 import { settings } from '../engine/settings';
-import type { Face, Line, Who } from '../engine/types';
-import { NAMES } from '../story';
-import { art, h, icon, jasmine } from './dom';
-
-/** Who has a drawing, and which one. */
-const BODY: Partial<Record<Who, string>> = { khim: 'khim', nam: 'nam', pao: 'nam', soi: 'soi', arthit: 'arthit' };
-const body = (who: Who, face: Face) => (who === 'khim' ? art(`people/khim-${face}`) : BODY[who] ? art(`people/${BODY[who]}`) : '');
+import type { Face, Line, Stage, Who } from '../engine/types';
+import { CAST, figure } from '../story/cast';
+import { art, h, icon, jasmine, whole } from './dom';
 
 /** Thai vowels and tone marks sit on the letter before them, so typing steps by whole letters. The pattern is for browsers without a segmenter. */
 const split = (text: string): string[] => ('Segmenter' in Intl
@@ -27,7 +23,7 @@ export class Talk {
   private turn = 0;
 
   /** big: characters stand in the scene. Otherwise only a small portrait shows beside the words. */
-  constructor(private readonly root: HTMLElement, private readonly big: boolean) {
+  constructor(private readonly root: HTMLElement, private readonly big: boolean, private readonly cut: Stage['cast'], private readonly onFlash: () => void) {
     this.el = h('button', { className: `talk${big ? ' big' : ''}`, type: 'button', hidden: true, attrs: { 'aria-live': 'polite' } },
       this.bust, h('span', { className: 'talk-words' }, this.name, this.text), jasmine('talk-next'));
     this.el.onclick = () => this.tap?.();
@@ -64,19 +60,24 @@ export class Talk {
     this.el.hidden = true;
     this.paper.hidden = true;
     this.cast.replaceChildren();
+    this.step('');
   }
 
   stop(): void { clearInterval(this.timer); this.tap = null; }
 
   private one(line: Line): Promise<void> {
-    const { who, text } = line;
+    const { who } = line;
+    const text = whole(line.text);
     if (line.face) this.face = line.face;
+    const person = who === 'story' ? undefined : CAST[who];
     this.el.dataset.who = who;
-    this.name.replaceChildren(...(who === 'radio' || who === 'speaker' ? [icon('radio')] : []), who === 'story' ? '' : NAMES[who]);
+    this.el.classList.toggle('far', !!person?.far);
+    this.name.replaceChildren(...(person?.far ? [icon('radio')] : []), person?.name ?? '');
     this.show(who);
     this.paper.hidden = who !== 'note';
     if (who === 'note') { this.paper.textContent = text; sound.play('paper'); }
-    if (who === 'radio') sound.play('squelch');
+    if (person?.far && who !== 'speaker') sound.play('squelch');
+    if (line.flash) this.onFlash();
     if (who === 'speaker') sound.play('chime');
 
     return new Promise((next) => {
@@ -94,21 +95,30 @@ export class Talk {
         i++;
         said.data = letters.slice(0, i).join('');
         rest.textContent = letters.slice(i).join('');
-        if (i % 3 === 1) sound.play(who === 'radio' || who === 'speaker' ? 'typeFar' : 'type');
+        if (i % 3 === 1) sound.play(person?.far ? 'typeFar' : 'type');
         if (i >= letters.length) finish();
       }, settings.textSpeed);
     });
   }
 
+  /** Whoever comes forward to speak leaves their place in the scene, so nobody is there twice. */
+  private step(name: string): void {
+    if (this.big) this.root.querySelectorAll<HTMLElement>('.prop').forEach((p) => p.classList.toggle('forward', p.dataset.art!.replace(/-(dusk|dim|blue|night)$/, '') === name));
+  }
+
   private show(who: Who): void {
-    const src = body(who, this.face);
+    const name = figure(who, this.face, this.cut);
+    const src = name && art(`people/${name}`);
     this.bust.hidden = this.big || !src;
-    this.bust.dataset.who = who;
-    this.bust.style.backgroundImage = src ? `url("${src}")` : '';
+    if (src && who !== 'story') {
+      const [width, x, y] = CAST[who].bust!;
+      Object.assign(this.bust.style, { backgroundImage: `url("${src}")`, backgroundSize: `${width}% auto`, backgroundPosition: `${x}% ${y}%` });
+    }
     if (!this.big) return;
     // Khim stays on stage while the radio talks; anyone else replaces her.
     if (!src) { this.cast.classList.add('listening'); return; }
     this.cast.classList.remove('listening');
+    this.step(name);
     const old = this.cast.firstElementChild as HTMLImageElement | null;
     if (old?.dataset.who === who) { old.src = src; return; }
     this.cast.replaceChildren(h('img', { src, alt: '', data: { who } }));

@@ -1,5 +1,6 @@
+import { fits } from '../engine/explore';
 import type { Spot, View } from '../engine/types';
-import { art, h, icon, mali } from './dom';
+import { art, h, icon, maliAt } from './dom';
 
 /** Every scene picture has this shape. */
 const RATIO = 1344 / 768;
@@ -29,16 +30,16 @@ export class SceneView {
     this.watch.observe(this.el);
   }
 
-  show(view: View, spots: Spot[], opts: { star: number; seen?: ReadonlySet<string> }): void {
+  show(view: View, spots: Spot[], opts: { tMinus: number; facts: ReadonlySet<string>; seen: ReadonlySet<string> }): void {
     const fresh = this.view?.id !== view.id;
     this.view = view;
     const src = `url("${art(`scenes/${view.picture}`)}")`;
     this.back.style.backgroundImage = src;
     this.pic.style.backgroundImage = src;
     this.layer.replaceChildren(this.pic,
-      ...(view.star ? [mali(view.star, opts.star)] : []),
-      ...(view.props ?? []).map((p) => h('div', { className: 'prop', vars: { left: `${p.at[0]}%`, top: `${p.at[1]}%`, height: `${p.height}%`, ...(p.flip && { '--flip': -1 }) } }, h('img', { src: art(`people/${p.art}`), alt: '', draggable: false }))),
-      ...spots.map((s) => this.spot(s, !!opts.seen?.has(s.id))),
+      ...(view.star ? [maliAt(view.star, opts.tMinus)] : []),
+      ...(view.props ?? []).filter((p) => fits(opts.facts, p.when)).map((p) => h('div', { className: 'prop', data: { art: p.art }, vars: { left: `${p.at[0]}%`, top: `${p.at[1]}%`, height: `${p.height}%`, ...(p.flip && { '--flip': -1 }) } }, h('img', { src: art(`people/${p.art}`), alt: '', draggable: false }))),
+      ...spots.map((s) => this.spot(s, opts.seen.has(s.id))),
     );
     if (fresh) {
       this.layer.classList.remove('arrive');

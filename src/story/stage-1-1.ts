@@ -1,7 +1,5 @@
-import type { Face, Line, Stage, Who } from '../engine/types';
-
-const say = (who: Who, text: string, face?: Face, needs?: string[]): Line => ({ who, text, ...(face && { face }), ...(needs && { needs }) });
-const khim = (text: string, face?: Face, needs?: string[]) => say('khim', text, face, needs);
+import type { Stage } from '../engine/types';
+import { khim, say, when } from './lines';
 
 /** 18:00 in Bangkok. Three minutes to wake a dead pickup, then four seats for nine people and a box. */
 export const stage11: Stage = {
@@ -35,6 +33,7 @@ export const stage11: Stage = {
   },
 
   task: 'สตาร์ตกระบะให้ติด',
+  ready: 'ครบแล้ว กลับไปที่กระบะ',
   goals: [
     { fact: 'key', name: 'กุญแจรถ', icon: 'key' },
     { fact: 'cable', name: 'สายพ่วง', icon: 'cable' },
@@ -165,14 +164,13 @@ export const stage11: Stage = {
             say('arthit', 'สิบเอ็ดปีของผม ถ้าไปถึงเสาส่งบนตึกทัน เขาจะได้เล็งถูก'),
             khim('เล็งอะไรคะ', 'worried'),
             say('story', 'ลุงไม่ตอบ แค่มองดาวดวงนั้น'),
-            khim('เมื่อกี้มีเสียงผู้หญิงเรียกหาลุงในวิทยุค่ะ', 'neutral', ['call']),
-            say('arthit', '...เธอยังอยู่ข้างบนสินะ', undefined, ['call']),
+            ...when('call', khim('เมื่อกี้มีเสียงผู้หญิงเรียกหาลุงในวิทยุค่ะ', 'neutral'), say('arthit', '...เธอยังอยู่ข้างบนสินะ')),
           ],
         },
       ],
     },
     {
-      id: 'label', view: 'pier', label: 'ป้ายบนกล่อง', at: [37, 61.5], hidden: true, after: ['met-arthit'],
+      id: 'label', view: 'pier', label: 'ป้ายบนกล่อง', at: [37, 61.5], hidden: true, when: { needs: ['met-arthit'] },
       looks: [
         { needs: ['label'], lines: [khim('มะลิ เล่ม 1 ถึง 132 เดือนละเล่ม', 'neutral')] },
         { gives: ['label'], lines: [say('note', 'มะลิ เล่ม 1 ถึง 132'), khim('ร้อยสามสิบสองเล่ม ...ชื่อเดียวกับดาวดวงนั้น', 'surprised')] },
@@ -187,16 +185,22 @@ export const stage11: Stage = {
     { not: ['power'], text: 'ต้องหาแบตที่ยังมีไฟ ในลานรถมีอยู่คันหนึ่งที่เปิดเพลงได้ทั้งคืน' },
     { text: 'ได้ครบแล้ว กลับไปที่กระบะในลานรถ' },
   ],
-  puzzle: 'jumper',
-  puzzleNote: 'แดงเริ่มที่ตาย ดำจบที่เหล็ก',
-  puzzleHints: [
-    'เริ่มจากสายแดง หนีบขั้วบวกของแบตที่ตายก่อน',
-    'ปลายแดงอีกข้าง หนีบขั้วบวกของแบตรถแห่',
-    'ต่อไปสายดำ หนีบขั้วลบของแบตรถแห่',
-    'ปลายดำข้างสุดท้ายห้ามหนีบแบตที่ตาย หาเหล็กเปล่า ๆ บนเครื่องยนต์',
-  ],
-
-  lights: [[4.6, 70.9], [21.5, 72.3]],
+  puzzle: {
+    id: 'jumper',
+    task: 'หนีบสายให้ถูกลำดับ',
+    note: 'แดงเริ่มที่ตาย ดำจบที่เหล็ก',
+    how: 'ลากปลายสายไปหนีบที่ขั้ว หรือแตะปลายสายแล้วแตะขั้ว',
+    hints: [
+      'เริ่มจากสายแดง หนีบขั้วบวกของแบตที่ตายก่อน',
+      'ปลายแดงอีกข้าง หนีบขั้วบวกของแบตรถแห่',
+      'ต่อไปสายดำ หนีบขั้วลบของแบตรถแห่',
+      'ปลายดำข้างสุดท้ายห้ามหนีบแบตที่ตาย หาเหล็กเปล่า ๆ บนเครื่องยนต์',
+    ],
+    slip: 'หนีบผิด',
+    clean: 'พ่วงแบตไม่พลาดเลย',
+    slips: 'พ่วงแบตพลาด {n} ครั้ง',
+  },
+  ignition: { view: 'yard', lights: [[4.6, 70.9], [21.5, 72.3]] },
 
   secret: {
     needs: ['clip', 'label'],
@@ -205,7 +209,7 @@ export const stage11: Stage = {
   },
 
   question: {
-    view: 'pier',
+    view: 'pier', side: 'left',
     lines: [
       khim('ติดแล้ว!', 'smile'),
       say('radio', 'ได้ยินเสียงเครื่องเลย บนรถเหลือที่เท่าไหร่'),
@@ -219,7 +223,7 @@ export const stage11: Stage = {
 
   options: [
     {
-      id: 'kids', title: 'ครูน้ำกับเด็กสามคน', detail: 'สี่คนพอดีสี่ที่ พ่อแม่ของเด็กยังอยู่ฝั่งโน้น', art: 'nam', picture: 'cg-kids', focus: 50, star: [58, 6],
+      id: 'kids', title: 'ครูน้ำกับเด็กสามคน', detail: 'สี่คนพอดีสี่ที่ พ่อแม่ของเด็กยังอยู่ฝั่งโน้น', act: 'ให้ขึ้นรถ', art: 'nam', ambience: 'drive', picture: 'cg-kids', focus: 50, star: [58, 6],
       lines: [
         say('pao', 'พี่ขิม ผมจำทะเบียนรถได้แล้วนะ เผื่อต้องไปหา'),
         say('nam', 'ขอบคุณค่ะ พอถึงแล้วฉันจะบอกความจริงกับเขาเอง'),
@@ -229,7 +233,7 @@ export const stage11: Stage = {
       ripples: [{ to: '6-1', when: 'สิบปีจากนี้', text: 'มีคนหนึ่งยังจำทะเบียนรถคันนี้ได้ขึ้นใจ' }],
     },
     {
-      id: 'elders', title: 'ยายสร้อยกับเพื่อนอีกสามคน', detail: 'สี่คนพอดีสี่ที่ ไม่มีใครเดินไปเองไหว', art: 'soi', picture: 'cg-elders', focus: 34, star: [52, 9],
+      id: 'elders', title: 'ยายสร้อยกับเพื่อนอีกสามคน', detail: 'สี่คนพอดีสี่ที่ ไม่มีใครเดินไปเองไหว', act: 'ให้ขึ้นรถ', art: 'soi', ambience: 'drive', picture: 'cg-elders', focus: 34, star: [52, 9],
       lines: [
         say('soi', 'แมวนับเป็นคนด้วยไหมลูก'),
         khim('ไม่นับค่ะยาย ขึ้นมาเลย', 'smile'),
@@ -240,16 +244,18 @@ export const stage11: Stage = {
       ripples: [{ to: '2-2', when: '20:14 น. โตเกียว', text: 'ช่างไฟคนหนึ่งเพิ่งวางสายจากยาย แล้วตัดสินใจไม่กลับบ้าน' }],
     },
     {
-      id: 'arthit', title: 'ลุงกับกล่องใบใหญ่', detail: 'หนึ่งคน แต่กล่องกินที่สามคน เขาบอกว่ามันต้องไปถึงเสาส่ง', known: 'เขาคือคนที่พบมะลิก่อนใคร', art: 'arthit', picture: 'cg-arthit', focus: 32, star: [50, 9],
+      id: 'arthit', title: 'ลุงกับกล่องใบใหญ่', detail: 'หนึ่งคน แต่กล่องกินที่สามคน เขาบอกว่ามันต้องไปถึงเสาส่ง', known: 'เขาคือคนที่พบมะลิก่อนใคร', act: 'ให้ขึ้นรถ', art: 'arthit', ambience: 'drive', picture: 'cg-arthit', focus: 32, star: [50, 9],
       lines: [
         say('arthit', 'ผมเคยบอกลูกว่าดาวดวงนี้จะไม่มีวันทำร้ายใคร'),
         khim('แล้วลูกลุงอยู่ไหนคะ', 'worried'),
         say('arthit', 'อยู่ใกล้มันกว่าพวกเราทุกคน'),
         say('story', 'ที่ท่าน้ำ เปาโบกมือให้รถ ครูน้ำไม่ได้โบก'),
       ],
-      ripples: [{ to: '3-1', when: '06:11 น. แมริแลนด์', text: 'จดหมายฉบับที่ 213 เป็นฉบับแรกที่มีคนเปิดอ่าน' }],
+      ripples: [{ to: '3-2', when: '06:13 น. แมริแลนด์', text: 'จดหมายฉบับที่ 213 เป็นฉบับแรกที่มีคนเปิดอ่าน' }],
     },
   ],
+
+  summary: { title: 'รถออกจากท่าดาวแล้ว', lead: 'คนที่ไปก่อน' },
 
   fail: [
     say('radio', 'ขิม ครบสามนาทีแล้ว เขากำลังปิดทางเข้า'),

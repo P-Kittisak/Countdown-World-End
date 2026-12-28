@@ -53,13 +53,24 @@ export const MUSIC: Record<string, Piece> = {
   rush: {
     step: 0.25, hold: 16, chords: [[35, 54, 59, 62], [35, 55, 59, 62], [33, 52, 57, 61], [38, 54, 57, 62]],
     play(c, o, at, n, chord, step, tension) {
-      if (n % 4 === 0) tone(c, o, at, { freq: hz(chord[0]!), to: hz(chord[0]! - 5), gain: 0.16 + tension * 0.06, length: 0.32 });
+      if (n % 4 === 0) tone(c, o, at, { freq: hz(chord[0]!), to: hz(chord[0]! - 5), gain: 0.155 + tension * 0.045, length: 0.32 });
       if (n % 16 === 0) pad(c, o, at, chord.slice(1), step * 17, 0.02 + tension * 0.012);
       const run = chord[[1, 3, 2, 3, 1, 2, 3, 2][n % 8]!]!;
       khim(c, o, at, run + 12, (n % 4 === 0 ? 0.07 : 0.045) * (0.8 + tension * 0.35), 0.7);
       if (tension > 0.35 && n % 2 === 1) puff(c, o, at, { filter: 'highpass', freq: 6500, gain: 0.035 + tension * 0.03, length: 0.035 });
       if (tension > 0.6 && n % 8 === 0) roll(c, o, at, chord[3]! + 24, step * 5, 0.035);
       if (tension > 0.85 && n % 2 === 0) tone(c, o, at, { freq: hz(chord[0]! + 24), type: 'triangle', gain: 0.035, length: 0.16 });
+    },
+  },
+  // The last six minutes. Nothing pushes any more: the theme, an octave down, with room around every note.
+  still: {
+    step: 0.5, hold: 16, chords: [[38, 50, 57, 62], [43, 50, 55, 59], [40, 52, 55, 59], [45, 52, 57, 61]],
+    play(c, o, at, n, chord, step, tension) {
+      if (n % 16 === 0) pad(c, o, at, chord, step * 19, 0.034);
+      if (n % 4 === 2) khim(c, o, at, chord[[3, 2, 1, 2][Math.floor(n / 4) % 4]!]! + 12, 0.045, 2.6);
+      const note = MALI[n % 64];
+      if (note && Math.floor(n / 64) % 2 === 0) khim(c, o, at, note, 0.12, 3.2);
+      if (tension > 0.6 && n % 32 === 24) khim(c, o, at, chord[3]! + 24, 0.05, 3);
     },
   },
   // Nobody speaks. One beat a second.

@@ -1,0 +1,129 @@
+/* ---------- 1-2: the map of the alleys, drawn by hand on the back of a poster */
+.map { font-family: "Mali", "Leelawadee UI", sans-serif; font-weight: 500; }
+.map text { text-anchor: middle; fill: #33264a; pointer-events: none; }
+.map .halo { stroke: #f6e5c0; stroke-width: 6; stroke-linejoin: round; }
+.road-rim, .road, .road-shut, .alley, .trail { fill: none; stroke-linecap: round; pointer-events: none; }
+.road-rim { stroke: #5a4358; stroke-width: 19; }
+.road { stroke: #fffaf0; stroke-width: 14; }
+.road-shut { stroke: #c7a67c; stroke-width: 11; stroke-dasharray: 3 13; }
+.alley { stroke: #7d5a4a; stroke-width: 6; stroke-dasharray: 13 9; }
+.trail { stroke: #ff7a2e; stroke-width: 6; }
+.paw, .place .ink { fill: none; stroke: #5a4358; stroke-width: 1.700; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.place { cursor: default; }
+.place .reach { fill: #0000; }
+.place .dot { fill: #fbf0d4; stroke: #5a4358; stroke-width: 3; }
+.place.goal .dot { fill: #ffd9a8; stroke: #d6402f; }
+.place.near { cursor: pointer; }
+.place.near .dot { fill: #fff; stroke: #ff7a2e; stroke-width: 5; }
+.place.near:hover .dot { fill: #ffe2c4; }
+.place:focus-visible { outline: 0; }
+.place:focus-visible .dot { stroke: #d6402f; stroke-width: 8; }
+.driving .place { cursor: default; }
+.turns { pointer-events: none; }
+.turns circle { fill: #fbf0d4; stroke: #5a4358; stroke-width: 2; }
+.turns.soon circle { fill: #ffbe6b; }
+.turns.last circle { fill: #d6402f; stroke: #7c1d18; }
+.map .turns.last text { fill: #fff; }
+.map .turns text { font-family: "Bai Jamjuree", sans-serif; font-weight: 600; }
+.barrier { pointer-events: none; }
+.barrier.new > g { animation: barrier .32s cubic-bezier(.3, 0, .6, 1.5) backwards; }
+.truck { pointer-events: none; }
+.arrived .truck { animation: appear .4s; }
+@keyframes barrier { from { transform: translateY(-34px) rotate(14deg); opacity: 0; } }
+
+/* ---------- 1-3: the dish on the roof */
+.dish { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: .5rem; min-height: 0; }
+.sky { cursor: crosshair; font-family: "Bai Jamjuree", sans-serif; }
+.sky:focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; }
+.sky text { text-anchor: middle; fill: var(--cream); font-weight: 600; paint-order: stroke; stroke: #140e24; stroke-width: 5; stroke-linejoin: round; pointer-events: none; }
+.sky .still { fill: #fff; }
+.pass { fill: none; stroke: #ffe9c9; stroke-width: 2.500; stroke-dasharray: 3 11; stroke-linecap: round; opacity: .8; }
+.minute { fill: #15122f; stroke: #ffe9c9; stroke-width: 2.500; }
+.ground { fill: #140e24; }
+.ship { fill: #fff; stroke: #fff; stroke-width: 3; stroke-linecap: round; pointer-events: none; }
+.ring { fill: none; stroke: var(--cream); stroke-width: 3; }
+.ring > path { stroke-width: 2; }
+.ring .hold { stroke: var(--ember); stroke-width: 8; stroke-dasharray: 1; }
+.heard .ring > :not(.hold) { stroke: #fff; }
+.locked .ring { animation: found 1s ease-out forwards; }
+.tuner { display: grid; grid-template-columns: auto minmax(0, 34rem) auto; justify-content: center; align-items: center; gap: .4rem 1.4rem; }
+.tuner p { display: flex; align-items: baseline; gap: .35rem; color: var(--dim); }
+.tuner .digits { min-width: 2.35em; font-size: 2.5rem; color: var(--cream); text-align: right; }
+.dial { position: relative; padding-bottom: 1rem; }
+.dial input { display: block; height: 2.6rem; margin: 0; cursor: pointer; }
+.dial-scale { position: absolute; inset: auto .5rem 0; display: flex; justify-content: space-between; font-size: .8rem; line-height: 1; color: var(--dim); }
+.dial-scale i { font-style: normal; width: 0; display: flex; justify-content: center; }
+.bars { display: flex; align-items: flex-end; gap: 4px; height: 2.3rem; }
+.bars i { width: 7px; height: calc(20% + 16% * var(--n, 0)); background: #fff4e42e; border-radius: 1px; }
+.bars i:nth-child(2) { --n: 1; } .bars i:nth-child(3) { --n: 2; } .bars i:nth-child(4) { --n: 3; } .bars i:nth-child(5) { --n: 4; } .bars i:nth-child(6) { --n: 5; }
+.bars .on { background: var(--ember); }
+@keyframes found { 40% { stroke: #fff; stroke-width: 9; } to { opacity: .5; } }
+
+/* ---------- 1-4: the lock, cut open */
+.lock { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: .6rem; min-height: 0; }
+.bench .canal { overflow: hidden; font-family: "Bai Jamjuree", sans-serif; }
+.canal text { text-anchor: middle; font-weight: 600; fill: var(--dim); }
+.canal .gap { fill: var(--cream); paint-order: stroke; stroke: #141a45; stroke-width: 6; stroke-linejoin: round; }
+.canal .gap.even { fill: #ffd27a; }
+.crest { fill: none; stroke: #d5ecff; stroke-width: 3; opacity: .75; }
+.gate, .pipe { cursor: pointer; }
+.gate:hover > path:nth-child(2) { fill: #a65c4a; }
+.tower { fill: #2b2438; stroke: #1d1428; stroke-width: 2; }
+.wheel { fill: #6b3a30; stroke: #6b3a30; stroke-width: 5; stroke-linecap: round; pointer-events: none; }
+.pipe .bore { fill: none; stroke: #1b1a30; stroke-width: 19; stroke-linejoin: round; }
+.pipe .stream { fill: none; stroke: #6fb4d6; stroke-width: 11; stroke-dasharray: 9 11; stroke-linejoin: round; opacity: 0; }
+.pipe.open .stream { opacity: .45; }
+.pipe.flow .stream { opacity: 1; animation: stream .5s linear infinite; }
+.pipe .valve { fill: #8a4a3c; stroke: #ffd9b8; stroke-width: 3; transition: rotate .4s; }
+.pipe.open .valve { fill: var(--ember); }
+.pipe .valve > path { transition: transform .4s; }
+.pipe.open .valve > path { transform: rotate(45deg); }
+.levers { display: grid; grid-template-columns: repeat(4, minmax(0, 12rem)); justify-content: center; gap: .6rem; }
+.lever { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: .6rem; min-height: 3.4rem; padding: .3rem .4rem; border-radius: 3px; background: #140e24cc; box-shadow: inset 0 0 0 1px #fff4e455; line-height: 1.3; text-align: left; transition: background .15s; }
+.lever:hover { background: #2b2042; }
+.lever .icon { grid-row: span 2; }
+.lever small { color: var(--dim); }
+.lever[aria-pressed="true"] { background: var(--cream); color: var(--night); }
+.lever[aria-pressed="true"] small { color: #7a4a1e; }
+@keyframes stream { to { stroke-dashoffset: -20; } }
+@media (max-aspect-ratio: 4/5) {
+  .levers { gap: .35rem; }
+  .lever { grid-template-columns: 1fr; justify-items: center; text-align: center; font-size: .84rem; padding: .4rem .1rem; }
+  .lever .icon { grid-row: auto; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) { .lever { min-height: 2.5rem; font-size: .8rem; } .lock { gap: .3rem; } }
+
+/* ---------- 1-5: three phones and one cable */
+.cells { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: .5rem; min-height: 0; }
+.phones { font-family: "Bai Jamjuree", sans-serif; }
+.phones text { text-anchor: middle; font-weight: 600; fill: var(--cream); pointer-events: none; }
+.phones .count { font-family: "Saira Extra Condensed", sans-serif; fill: #ffd27a; letter-spacing: .04em; }
+.phone { cursor: grab; }
+.phone .reach { fill: #0000; }
+.phone .body { fill: #171226; stroke: #6d6488; stroke-width: 3; transition: stroke .15s; }
+.phone .glass { fill: #0d0919; }
+.phone .cell { fill: #fff4e41a; }
+.phone .cell.on { fill: #7ed9a4; }
+.phone.right .cell.on { fill: #ffd27a; }
+.phone .sticker { fill: none; stroke: #a79cc4; stroke-width: 1.700; stroke-linecap: round; stroke-linejoin: round; }
+.phone:hover .body, .phone.to .body { stroke: var(--cream); }
+.phone.from .body { stroke: var(--ember); stroke-width: 6; }
+.phone.over .body { stroke: #ffd27a; stroke-width: 6; }
+.phone:focus-visible { outline: 0; }
+.phone:focus-visible .body { stroke: var(--ember); stroke-width: 6; }
+.wanted { fill: none; stroke: var(--cream); stroke-width: 2; stroke-dasharray: 7 6; opacity: .75; pointer-events: none; }
+.wanted-tip { fill: var(--cream); opacity: .75; pointer-events: none; }
+.cord { fill: none; stroke: #f3ead9; stroke-width: 7; stroke-linecap: round; pointer-events: none; }
+.cord-rim { stroke: #0d0919; stroke-width: 12; }
+.pouring .cord:not(.cord-rim) { stroke: #7ed9a4; stroke-dasharray: 16 10; animation: stream .4s linear infinite; }
+.shared .phone .body { stroke: #ffd27a; }
+.cells-foot { display: flex; justify-content: center; align-items: center; gap: 1.4rem; color: var(--dim); }
+.cells-foot .plain-button { display: flex; align-items: center; gap: .5rem; min-height: 2.700rem; padding-inline: 1rem; }
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) { .cells-foot .plain-button { min-height: 2.200rem; padding-block: .1rem; } .cells-foot { font-size: .85rem; } }
+.phones .wanted-name { text-anchor: end; fill: var(--cream); opacity: .85; }
+@media (max-aspect-ratio: 4/5) {
+  .tuner { grid-template-columns: 1fr auto; padding: 0 .4rem; gap: .1rem 1rem; }
+  .tuner .digits { min-width: 0; font-size: 2.2rem; }
+  .dial { grid-column: 1 / -1; grid-row: 2; }
+  .dial input { height: 2.9rem; }
+}

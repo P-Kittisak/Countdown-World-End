@@ -1,29 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import { localTime, minutes, StageClock, tMinus } from '../src/engine/clock';
-import { goalsDone, hintFor, linesFor, look, spotsIn } from '../src/engine/explore';
+import { artFor, goalsDone, hintFor, linesFor, look, secondsFor, spotsIn } from '../src/engine/explore';
 import { Jumper } from '../src/engine/jumper';
-import { emptyProgress, parseProgress, record, starsFor } from '../src/engine/progress';
+import { emptyProgress, isOpen, markOf, nextStage, parseProgress, pastFacts, record, starsFor } from '../src/engine/progress';
 import { DEFAULTS, parseSettings } from '../src/engine/settings';
-import type { Stage } from '../src/engine/types';
-import { validateStage } from '../src/engine/validate';
+import type { Stage, StageId } from '../src/engine/types';
+import { pasts, validateStage } from '../src/engine/validate';
 
 const say = (text: string) => [{ who: 'khim' as const, text }];
 const tiny: Stage = {
   id: '1-1', title: 't', place: 'p', tMinus: 3600, localStart: 18 * 3600, seconds: 100, timeStar: 40,
-  intro: { view: 'a', lines: say('hi') }, task: 'go', goals: [{ fact: 'key', name: 'Key', icon: 'key' }], notes: [],
+  intro: { view: 'a', lines: say('hi') }, task: 'go', ready: 'back', goals: [{ fact: 'key', name: 'Key', icon: 'key' }], notes: [],
   views: [{ id: 'a', name: 'A', picture: 'a', start: 50 }],
   spots: [
     { id: 'rack', view: 'a', label: 'Rack', at: [10, 10], looks: [{ lines: say('a note'), gives: ['clue'] }] },
     { id: 'shrine', view: 'a', label: 'Shrine', at: [20, 10], looks: [{ needs: ['key'], lines: say('empty') }, { lines: say('the key'), gives: ['key'] }] },
     { id: 'old', view: 'a', label: 'Old man', at: [30, 10], person: true, looks: [{ lines: say('hello'), gives: ['met'] }] },
-    { id: 'box', view: 'a', label: 'Box', at: [35, 10], hidden: true, after: ['met'], looks: [{ lines: say('a name'), gives: ['name'] }] },
+    { id: 'box', view: 'a', label: 'Box', at: [35, 10], hidden: true, when: { needs: ['met'] }, looks: [{ lines: say('a name'), gives: ['name'] }] },
     { id: 'truck', view: 'a', label: 'Truck', at: [50, 50], looks: [{ needs: ['key'], lines: [], opens: true }, { lines: say('locked') }] },
   ],
   hints: [{ not: ['clue', 'key'], text: 'look at the rack' }, { not: ['key'], text: 'try the shrine' }, { needs: ['key'], text: 'back to the truck' }],
-  puzzle: 'jumper', puzzleNote: 'x', puzzleHints: ['x'], lights: [], secret: { needs: ['name'], name: 's', lines: say('oh') },
-  question: { view: 'a', lines: say('who'), ask: '?' },
-  options: ['kids', 'elders', 'arthit'].map((id) => ({ id, title: id, detail: '', art: id, picture: id, focus: 50, star: [50, 10], lines: say(id), ripples: [{ to: '6-1', when: 'later', text: '...' }] })),
-  fail: say('late'),
+  puzzle: { id: 'jumper', task: 'x', note: 'x', how: 'x', hints: ['x'], slip: 'x', clean: 'x', slips: '{n}' }, secret: { needs: ['name'], name: 's', lines: say('oh') },
+  question: { view: 'a', lines: say('who'), ask: '?', side: 'left' },
+  options: ['kids', 'elders', 'arthit'].map((id) => ({ id, title: id, detail: '', act: 'go', ambience: 'yard', art: id, picture: id, focus: 50, star: [50, 10], lines: say(id), ripples: [{ to: '6-1', when: 'later', text: '...' }] })),
+  summary: { title: 't', lead: 'l' }, fail: say('late'),
 };
 const none = new Set<string>();
 
@@ -165,5 +165,67 @@ describe('stage checker', () => {
     const broken = structuredClone(tiny);
     broken.spots[1]!.hidden = true;
     expect(validateStage(broken).join('\n')).toMatch(/hidden/);
+  });
+});
+
+describe('one stage after another', () => {
+  const played = (...list: [StageId, string, boolean][]) => list.reduce((p, [id, choice, secret]) => record(p, id, { stars: [true, true, secret], choice, left: 60 }), emptyProgress());
+  const built = (id: StageId) => id <= '1-3';
+  it('opens the next stage when the one before it is finished', () => {
+    const p = played(['1-1', 'kids', false]);
+    expect((['1-1', '1-2', '1-3', '2-1'] as const).map((id) => isOpen(p, id, built))).toEqual([true, true, false, false]);
+    expect(isOpen(emptyProgress(), '1-1', built)).toBe(true);
+  });
+  it('opens the other people of the hour after chapter 1, and the years after when everyone is done', () => {
+    const all = () => true;
+    const first = played(['1-1', 'kids', false], ['1-2', 'go', false], ['1-3', 'send', false], ['1-4', 'wait', false], ['1-5', 'chat', false]);
+    expect((['2-1', '5-1', '2-2', '6-1'] as const).map((id) => isOpen(first, id, all))).toEqual([true, true, false, false]);
+    expect(isOpen(emptyProgress(), '3-1', all)).toBe(false);
+    const done = (['2-5', '3-5', '4-5', '5-5'] as const).reduce((p, id) => record(p, id, { stars: [true, true, true], choice: 'x', left: 1 }), first);
+    expect(isOpen(done, '6-1', all)).toBe(true);
+  });
+  it('knows where to go on, until nothing new is left', () => {
+    const all: StageId[] = ['1-1', '1-2', '1-3', '1-4'];
+    expect(nextStage(emptyProgress(), all, built)).toBe('1-1');
+    expect(nextStage(played(['1-1', 'kids', false]), all, built)).toBe('1-2');
+    expect(nextStage(played(['1-1', 'kids', false], ['1-2', 'go', false], ['1-3', 'send', false]), all, built)).toBeUndefined();
+  });
+  it('hands on what was chosen and found before, and nothing from later', () => {
+    const p = played(['1-1', 'kids', true], ['1-2', 'go', false], ['1-3', 'send', true]);
+    expect(pastFacts(p, '1-2')).toEqual(['1-1:kids', '1-1:secret']);
+    expect(pastFacts(p, '1-1')).toEqual([]);
+  });
+  it('follows a choice that was changed in a second round', () => {
+    const p = record(played(['1-1', 'kids', true]), '1-1', { stars: [false, false, false], choice: 'elders', left: 1 });
+    expect(pastFacts(p, '1-2')).toEqual(['1-1:elders', '1-1:secret']);
+  });
+  it('remembers which opening talk was heard, and keeps old saved games readable', () => {
+    const p = record(emptyProgress(), '1-2', { stars: [true, true, true], choice: 'go', left: 60, heard: markOf(['a', 'b']) });
+    expect(parseProgress(JSON.stringify(p))).toEqual(p);
+    expect(p.stages['1-2']!.heard).not.toBe(markOf(['a', 'c']));
+    const old = { version: 1, stages: { '1-1': { stars: [true, false, false], choice: 'kids', left: 10, plays: 2 } } };
+    expect(parseProgress(JSON.stringify(old))).toEqual(old);
+  });
+  it('gives the seconds an earlier choice saved', () => {
+    const stage: Stage = { ...tiny, id: '1-4', extra: [{ needs: ['1-2:go'], seconds: 30, why: 'x' }] };
+    expect([secondsFor(stage, none), secondsFor(stage, new Set(['1-2:go']))]).toEqual([100, 130]);
+  });
+  it('puts whoever is still there on the card', () => {
+    const art = [{ needs: ['1-1:kids'], art: 'soi' }, { art: 'nam' }];
+    expect([artFor('khim', none), artFor(art, none), artFor(art, new Set(['1-1:kids']))]).toEqual(['khim', 'nam', 'soi']);
+  });
+  it('lists every way a chapter can have gone', () => {
+    expect(pasts('1-1').map((p) => p.size)).toEqual([0, 0]);
+    // Three choices and then two, each with and without the secrets.
+    expect(pasts('1-3')).toHaveLength(12);
+    expect(pasts('2-1').every((p) => p.size === 0)).toBe(true);
+  });
+  it('is not fooled by facts that nobody gives, or a goal that one past cannot reach', () => {
+    const second: Stage = { ...tiny, id: '1-2', options: ['stop', 'go'].map((id) => ({ ...tiny.options[0]!, id })) };
+    expect(validateStage(second)).toEqual([]);
+    const typo: Stage = { ...second, intro: { view: 'a', lines: [{ who: 'khim', text: 'x', needs: ['1-1:kid'] }] } };
+    expect(validateStage(typo).join()).toContain('1-1:kid');
+    const cut: Stage = { ...second, spots: second.spots.map((s) => (s.id === 'shrine' ? { ...s, when: { not: ['1-1:kids'] } } : s)) };
+    expect(validateStage(cut).some((p) => p.includes('1-1:kids'))).toBe(true);
   });
 });

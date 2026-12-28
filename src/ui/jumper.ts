@@ -1,8 +1,9 @@
 import { sound } from '../audio';
 import { Jumper, ORDER, type Cable, type Post, type Verdict } from '../engine/jumper';
+import { fitted, pointIn, pressable, type XY } from './board';
 import { h, svg } from './dom';
+import type { PuzzleHelp, PuzzleView } from './puzzles';
 
-type XY = [number, number];
 interface Plan { box: [number, number]; posts: Record<Post, XY>; good: XY; dead: XY; engine: XY; rest: Record<Cable, [XY, XY]> }
 
 /** Two layouts of the same bench: side by side on wide screens, stacked on phones. */
@@ -59,18 +60,8 @@ const clamp = (colour: Cable) => `
   <path d="M-15 12h30l-4 18h-22z" fill="#d8dbe4" stroke="#160f22" stroke-width="3" stroke-linejoin="round"/>
   <path d="M-10 21h20" stroke="#160f22" stroke-width="2" stroke-dasharray="4 3"/>`;
 
-export interface JumperView {
-  el: HTMLElement;
-  /** Settles when all four clamps are right. */
-  done: Promise<void>;
-  /** Which step comes next, for hints. */
-  step(): number;
-  mistakes(): number;
-  close(): void;
-}
-
 /** The cable puzzle. Drag a clamp to a post, or tap a clamp and then a post. */
-export function jumperView(onMistake: (text: string) => void): JumperView {
+export function jumperView(help: PuzzleHelp): PuzzleView {
   const game = new Jumper();
   const el = h('div', { className: 'bench' });
   let finish: () => void;
@@ -113,7 +104,7 @@ export function jumperView(onMistake: (text: string) => void): JumperView {
       sound.play('clamp');
       navigator.vibrate?.(20);
       settle();
-      if (game.done) { root.classList.add('live'); setTimeout(() => finish(), 500); }
+      if (game.done) { help.won(); root.classList.add('live'); setTimeout(() => finish(), 500); }
       return;
     }
     settle();
@@ -121,7 +112,7 @@ export function jumperView(onMistake: (text: string) => void): JumperView {
     spark(plan.posts[post]);
     sound.play('spark');
     navigator.vibrate?.([30, 40, 60]);
-    onMistake(WRONG[verdict]);
+    help.slip(WRONG[verdict]);
   };
 
   const spark = ([x, y]: XY) => {
@@ -133,17 +124,13 @@ export function jumperView(onMistake: (text: string) => void): JumperView {
     setTimeout(() => s.remove(), 420);
   };
 
-  const point = (e: PointerEvent): XY => {
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(root.getScreenCTM()!.inverse());
-    return [p.x, p.y];
-  };
   const near = ([x, y]: XY): Post | null => {
     const [post, d] = (Object.entries(plan.posts) as [Post, XY][]).map(([p, [px, py]]) => [p, Math.hypot(px - x, py - y)] as const).sort((a, b) => a[1] - b[1])[0]!;
     return d < REACH ? post : null;
   };
 
-  const build = () => {
-    plan = el.clientHeight > el.clientWidth ? TALL : WIDE;
+  const build = (next: Plan) => {
+    plan = next;
     root = svg(`<svg viewBox="0 0 ${plan.box.join(' ')}">
       ${board(plan.box)}
       ${battery(plan.good, 'แบตรถแห่', true)}${battery(plan.dead, 'แบตกระบะ (ตาย)', false)}${engine(plan.engine)}
@@ -168,7 +155,7 @@ export function jumperView(onMistake: (text: string) => void): JumperView {
     let grip: { cable: Cable; end: 0 | 1; id: number; start: XY; moved: boolean } | null = null;
     root.addEventListener('pointerdown', (e) => {
       if (grip || game.done || (chosen && (e.target as Element).closest('.post'))) return;
-      const at_ = point(e);
+      const at_ = pointIn(root, e);
       const free = (['red', 'black'] as const).flatMap((cable) => ([0, 1] as const).filter((end) => !held[cable][end]).map((end) => ({ cable, end, far: Math.hypot(plan.rest[cable][end][0] - at_[0], plan.rest[cable][end][1] - at_[1]) })));
       const near_ = free.sort((x, y) => x.far - y.far)[0];
       if (!near_ || near_.far > GRAB) return;
@@ -178,7 +165,7 @@ export function jumperView(onMistake: (text: string) => void): JumperView {
     });
     root.addEventListener('pointermove', (e) => {
       if (!grip || e.pointerId !== grip.id) return;
-      const p = point(e);
+      const p = pointIn(root, e);
       if (!grip.moved && Math.hypot(p[0] - grip.start[0], p[1] - grip.start[1]) < 12) return;
       grip.moved = true;
       const { cable, end } = grip;
@@ -193,21 +180,16 @@ export function jumperView(onMistake: (text: string) => void): JumperView {
       grip = null;
       root.querySelectorAll('.post').forEach((c) => c.classList.remove('over'));
       if (!moved) { pick(cable, end); return; }
-      const post = near(point(e));
+      const post = near(pointIn(root, e));
       if (post) attach(cable, end, post); else settle();
     });
     root.addEventListener('pointercancel', () => { grip = null; settle(); });
-    root.querySelectorAll<SVGElement>('.post').forEach((c) => {
-      const press = () => { if (chosen) attach(chosen.cable, chosen.end, c.dataset.post as Post); };
-      c.addEventListener('click', press);
-      c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(); } });
-    });
+    root.querySelectorAll<SVGElement>('.post').forEach((c) => pressable(c, () => { if (chosen) attach(chosen.cable, chosen.end, c.dataset.post as Post); }));
     settle();
     if (game.done) root.classList.add('live');
   };
 
   // Turning the phone changes the layout but keeps every clamp where it is.
-  const watch = new ResizeObserver(() => { if (el.clientWidth && (!root || (el.clientHeight > el.clientWidth ? TALL : WIDE) !== plan)) build(); });
-  watch.observe(el);
-  return { el, done, step: () => Math.min(game.placed, ORDER.length - 1), mistakes: () => game.mistakes, close: () => watch.disconnect() };
+  const close = fitted(el, [WIDE, TALL], build);
+  return { el, done, hint: () => help.puzzle.hints![Math.min(game.placed, ORDER.length - 1)]!, mistakes: () => game.mistakes, close };
 }

@@ -1,13 +1,12 @@
-import type { Stage, StageId, Who } from '../engine/types';
+import type { Stage, StageId } from '../engine/types';
 import { stage11 } from './stage-1-1';
+import { stage12 } from './stage-1-2';
+import { stage13 } from './stage-1-3';
+import { stage14 } from './stage-1-4';
+import { stage15 } from './stage-1-5';
 
 /** Every stage that can be played today. The rest of the hour is on the timeline, marked as not open yet. */
-export const STAGES: Partial<Record<StageId, Stage>> = { '1-1': stage11 };
-
-export const NAMES: Record<Exclude<Who, 'story'>, string> = {
-  khim: 'ขิม', radio: 'พี่หนึ่ง (วิทยุ)', speaker: 'เสียงตามสาย', nam: 'ครูน้ำ', pao: 'เปา',
-  soi: 'ยายสร้อย', arthit: 'ลุงอาทิตย์', note: 'ลายมือบนกระดาษ',
-};
+export const STAGES: Partial<Record<StageId, Stage>> = { '1-1': stage11, '1-2': stage12, '1-3': stage13, '1-4': stage14, '1-5': stage15 };
 
 export interface Chapter {
   n: 1 | 2 | 3 | 4 | 5 | 6;

@@ -1,14 +1,16 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { AMBIENCE } from '../src/audio/ambience';
-import { look, secretFound, spotsIn } from '../src/engine/explore';
+import { look, secondsFor, secretFound, spotsIn } from '../src/engine/explore';
 import type { Stage, StageId } from '../src/engine/types';
-import { validateStage } from '../src/engine/validate';
+import { pasts, validateStage } from '../src/engine/validate';
 import { CHAPTERS, STAGES } from '../src/story';
+import { CAST } from '../src/story/cast';
 import { DECISIONS } from '../src/story/outcome';
 
 const art = (path: string) => existsSync(`public/art/${path}.webp`);
 const planned = new Set(CHAPTERS.flatMap((c) => c.stages.map((s) => s.id)));
+const planTime = (id: StageId) => CHAPTERS[Number(id[0]) - 1]!.stages.find((s) => s.id === id)!.tMinus;
 
 describe.each(Object.entries(STAGES) as [StageId, Stage][])('stage %s', (id, stage) => {
   it('can be finished without getting stuck', () => expect(validateStage(stage)).toEqual([]));
@@ -19,18 +21,28 @@ describe.each(Object.entries(STAGES) as [StageId, Stage][])('stage %s', (id, sta
   it('has every picture and every sound it asks for', () => {
     const missing = [
       ...stage.views.flatMap((v) => [`scenes/${v.picture}`, ...(v.props ?? []).map((p) => `people/${p.art}`)]),
-      ...stage.options.flatMap((o) => [`events/${o.picture}`, `people/${o.art}`]),
+      ...stage.options.flatMap((o) => [`events/${o.picture}`, ...(typeof o.art === 'string' ? [o.art] : o.art.map((a) => a.art)).map((a) => `people/${a}`)]),
+      ...Object.values(stage.cast ?? {}).map((a) => `people/${a}`),
       ...['neutral', 'serious', 'worried', 'smile', 'surprised'].map((f) => `people/khim-${f}`),
     ].filter((p) => !art(p));
     expect(missing).toEqual([]);
-    expect(stage.views.filter((v) => !AMBIENCE[v.id]).map((v) => v.id)).toEqual([]);
+    expect([...stage.views.map((v) => v.id), ...stage.options.map((o) => o.ambience)].filter((v) => !AMBIENCE[v])).toEqual([]);
   });
-  it('only sends ripples to stages that exist in the plan', () => {
-    for (const r of stage.options.flatMap((o) => o.ripples)) expect(planned.has(r.to)).toBe(true);
+  it('only sends ripples to stages that exist in the plan, and never back in time', () => {
+    for (const r of stage.options.flatMap((o) => o.ripples)) {
+      expect(planned.has(r.to)).toBe(true);
+      expect([r.to, planTime(r.to) < stage.tMinus]).toEqual([r.to, true]);
+    }
   });
-  it('lets a player find the secret and still be fast enough for the time star', () => {
+  it('starts where the one before it can have ended', () => {
+    const before = STAGES[`${id[0]}-${Number(id[2]) - 1}` as StageId];
+    if (before) expect(stage.tMinus).toBeLessThanOrEqual(before.tMinus - before.seconds);
+    // Chapter 1 lives in Bangkok, where the world ends at seven in the evening.
+    if (id[0] === '1') expect(stage.localStart + stage.tMinus).toBe(19 * 3600);
+  });
+  it.each(pasts(id).map((p) => [[...p].join(' ') || 'nothing', [...p]] as const))('lets a player find the secret and still be fast enough for the time star after %s', (_, before) => {
     // Everything needed for all three stars, in one sensible round.
-    const facts = new Set<string>();
+    const facts = new Set<string>(before);
     const talked = new Set<string>();
     let cost = 0;
     let taps = 0;
@@ -38,7 +50,7 @@ describe.each(Object.entries(STAGES) as [StageId, Stage][])('stage %s', (id, sta
       more = false;
       for (const spot of stage.views.flatMap((v) => spotsIn(stage, v.id, facts))) {
         const a = look(stage, facts, talked, spot.id);
-        const useful = a.gives.some((f) => stage.goals.some((g) => g.fact === f) || stage.secret.needs.includes(f) || stage.spots.some((s) => s.after?.includes(f) && s.hidden));
+        const useful = a.gives.some((f) => stage.goals.some((g) => g.fact === f) || stage.secret.needs.includes(f) || stage.spots.some((s) => s.when?.needs?.includes(f) && s.hidden));
         if (!useful) continue;
         a.gives.forEach((f) => facts.add(f));
         if (spot.person) talked.add(spot.id);
@@ -49,7 +61,15 @@ describe.each(Object.entries(STAGES) as [StageId, Stage][])('stage %s', (id, sta
     }
     expect(secretFound(stage, facts)).toBe(true);
     // Four seconds to find and tap each spot, and half a minute for the puzzle, is an unhurried pace.
-    expect(stage.seconds - cost - taps * 4 - 30).toBeGreaterThanOrEqual(stage.timeStar);
+    expect(secondsFor(stage, facts) - cost - taps * 4 - 30).toBeGreaterThanOrEqual(stage.timeStar);
+  });
+});
+
+describe('the cast', () => {
+  it('has a picture and a portrait for everyone who is drawn', () => {
+    const drawn = Object.values(CAST).filter((p) => p.art);
+    expect(drawn.filter((p) => !art(`people/${p.art}`)).map((p) => p.name)).toEqual([]);
+    expect(drawn.filter((p) => !p.bust).map((p) => p.name)).toEqual([]);
   });
 });
 

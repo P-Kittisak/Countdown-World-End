@@ -2,10 +2,18 @@ import type { Stage, StageId } from './types';
 
 /** Time left, no mistakes, secret found. */
 export type Stars = [boolean, boolean, boolean];
-export interface StageResult { stars: Stars; choice: string; left: number }
+export interface StageResult {
+  stars: Stars;
+  choice: string;
+  left: number;
+  /** Marks the opening talk that was heard. When an earlier choice changes that talk, it is told again. */
+  heard?: number;
+}
 export interface Progress { version: 1; stages: Partial<Record<StageId, StageResult & { plays: number }>> }
 
 export const emptyProgress = (): Progress => ({ version: 1, stages: {} });
+
+export const markOf = (texts: string[]) => [...texts.join('|')].reduce((n, c) => (n * 31 + c.codePointAt(0)!) | 0, 7);
 
 export const starsFor = (stage: Stage, run: { left: number; mistakes: number; secret: boolean; timed: boolean }): Stars =>
   // Rounded the way the clock shows it: a player who reads 1:00 has a minute left.
@@ -23,10 +31,33 @@ export function record(progress: Progress, id: StageId, result: StageResult): Pr
         choice: result.choice,
         left: Math.max(result.left, old?.left ?? 0),
         plays: (old?.plays ?? 0) + 1,
+        ...(result.heard !== undefined && { heard: result.heard }),
       },
     },
   };
 }
+
+/** What everything before a stage left behind, as facts for its lines, people and pictures. */
+export function pastFacts(progress: Progress, before: StageId): string[] {
+  return (Object.entries(progress.stages) as [StageId, StageResult][])
+    .filter(([id]) => id < before)
+    .flatMap(([id, r]) => [`${id}:${r.choice}`, ...(r.stars[2] ? [`${id}:secret`] : [])]);
+}
+
+/** What has to be finished before a stage opens: the one before it, chapter 1 for the other people of the hour, and everybody's hour for the years after. */
+export function needed(id: StageId): StageId[] {
+  const [chapter, n] = [Number(id[0]), Number(id[2])];
+  if (n > 1) return [`${chapter}-${n - 1}` as StageId];
+  return chapter === 1 ? [] : chapter < 6 ? ['1-5'] : ['1-5', '2-5', '3-5', '4-5', '5-5'];
+}
+
+/** A stage opens when it exists and nothing it needs is missing. */
+export const isOpen = (progress: Progress, id: StageId, built: (id: StageId) => boolean): boolean =>
+  built(id) && needed(id).every((s) => progress.stages[s]);
+
+/** The first stage that is open and was never finished. */
+export const nextStage = (progress: Progress, all: StageId[], built: (id: StageId) => boolean): StageId | undefined =>
+  all.find((id) => !progress.stages[id] && isOpen(progress, id, built));
 
 /** Anything unreadable becomes a fresh start rather than a broken game. */
 export function parseProgress(json: string | null): Progress {

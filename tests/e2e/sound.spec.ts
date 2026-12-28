@@ -8,6 +8,7 @@ const measure = async () => {
   const { MUSIC, startMusic } = await load<typeof import('../../src/audio/music')>('/src/audio/music.ts');
   const { AMBIENCE, startAmbience } = await load<typeof import('../../src/audio/ambience')>('/src/audio/ambience.ts');
   const { SFX } = await load<typeof import('../../src/audio/sfx')>('/src/audio/sfx.ts');
+  const { HELD, startHeld } = await load<typeof import('../../src/audio/held')>('/src/audio/held.ts');
   const { TRIM } = await load<typeof import('../../src/audio/index')>('/src/audio/index.ts');
   const { DEFAULTS } = await load<typeof import('../../src/engine/settings')>('/src/engine/settings.ts');
   const { khim, hz } = await load<typeof import('../../src/audio/synth')>('/src/audio/synth.ts');
@@ -47,6 +48,7 @@ const measure = async () => {
   for (const name of Object.keys(MUSIC)) for (const heat of name === 'rush' ? [0, 0.5, 1] : [0]) add(`music ${name} ${heat}`, 16, 'music', (c, o) => startMusic(c, o, name, () => heat).schedule(15.5));
   for (const name of Object.keys(AMBIENCE)) add(`ambience ${name}`, 12, 'ambience', (c, o) => startAmbience(c, o, name).schedule(11.5));
   for (const name of Object.keys(SFX)) add(`sfx ${name}`, 3, 'sfx', (c, o) => SFX[name as keyof typeof SFX](c, o, 0.02));
+  for (const name of [...Object.keys(HELD), 'carrier'] as Parameters<typeof startHeld>[2][]) add(`held ${name}`, 4, 'sfx', (c, o) => { startHeld(c, o, name).gain.gain.value = 1; });
   await Promise.all(jobs);
 
   // The strings must be in tune with everything else, which is played by exact oscillators.
@@ -72,14 +74,19 @@ const measure = async () => {
 
 test('every sound is clean, balanced and in tune', async ({ page }) => {
   await page.goto('/');
-  const { out, pitch } = await page.evaluate(measure);
+  // The development server reloads the page once after it rebuilt something.
+  const { out, pitch } = await page.evaluate(measure).catch(async (e) => {
+    if (!String(e).includes('navigation')) throw e;
+    await page.waitForLoadState('networkidle');
+    return page.evaluate(measure);
+  });
   const list = Object.entries(out).sort();
   if (process.env.LOOK) console.log(list.map(([n, r]) => `${n.padEnd(22)} loudness ${String(r.loudness).padStart(6)}  loudest moment ${String(r.top).padStart(6)}  peak ${String(r.peak).padStart(6)}`).join('\n'), '\ncents off', pitch);
   const wrong: string[] = [];
   for (const [name, r] of list) {
     if (r.broken) wrong.push(`${name} is not a number somewhere`);
     if (r.peak > -3) wrong.push(`${name} peaks at ${r.peak} dB`);
-    const [low, high] = name.startsWith('music') ? [-29, -19] : name.startsWith('ambience') ? [-44, -29] : name.startsWith('sfx type') ? [-54, -40] : [-46, -12];
+    const [low, high] = name.startsWith('music') ? [-29, -19] : name.startsWith('ambience') ? [-44, -29] : name.startsWith('held') ? [-42, -24] : name.startsWith('sfx type') ? [-54, -40] : [-46, -12];
     const level = name.startsWith('sfx') ? r.top : r.loudness;
     if (level < low! || level > high!) wrong.push(`${name} is at ${level}, outside ${low} to ${high}`);
   }

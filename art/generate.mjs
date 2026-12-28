@@ -1,6 +1,6 @@
 // Draws pictures through a running ComfyUI server and saves them in art/output/<name>/.
 // Usage: node art/generate.mjs <name[,name...]> [count] [firstSeed]
-// Server: COMFY_URL (default http://127.0.0.1:8188). Pictures that already exist are skipped, so a stopped run can go on.
+// Server: COMFY_URL (default http://127.0.0.1:8188). FRONT=1 puts these pictures before all that are waiting. Pictures that already exist are skipped, so a stopped run can go on.
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,7 +56,7 @@ for (const name of names.split(',')) {
     if (await access(file).then(() => true, () => false)) { console.log(`have ${name}-${seed}`); continue; }
     const res = await fetch(`${server}/api/prompt`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: workflow(prompt, seed, init) }),
+      body: JSON.stringify({ prompt: workflow(prompt, seed, init), front: !!process.env.FRONT }),
     });
     const queued = await res.json();
     if (!res.ok) throw new Error(`ComfyUI rejected ${name}: ${JSON.stringify(queued)}`);

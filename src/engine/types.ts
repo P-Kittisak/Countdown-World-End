@@ -1,22 +1,26 @@
 /** Chapter and stage, such as '1-1'. */
 export type StageId = `${1 | 2 | 3 | 4 | 5 | 6}-${1 | 2 | 3 | 4 | 5}`;
 
-export type Who = 'khim' | 'radio' | 'speaker' | 'nam' | 'pao' | 'soi' | 'arthit' | 'note' | 'story';
+export type Who = 'khim' | 'radio' | 'speaker' | 'nam' | 'pao' | 'soi' | 'arthit' | 'one' | 'police' | 'dean' | 'prae' | 'monk' | 'boat' | 'mali' | 'chat' | 'note' | 'story';
 export type Face = 'neutral' | 'serious' | 'worried' | 'smile' | 'surprised';
 
-export interface Line {
+/**
+ * Facts are what the player knows or did. Besides those found in the stage itself there are facts from earlier stages:
+ * '1-1:kids' for the choice made there and '1-1:secret' for a secret that was found.
+ */
+export interface When { needs?: string[]; not?: string[] }
+
+export interface Line extends When {
   who: Who;
   text: string;
   /** Khim's face from this line on. */
   face?: Face;
-  /** Only said when the player already knows all of these. */
-  needs?: string[];
+  /** The whole sky lights up while this is said. */
+  flash?: true;
 }
 
 /** One way a spot can answer. The first look whose needs are met is the one shown. */
-export interface Look {
-  needs?: string[];
-  not?: string[];
+export interface Look extends When {
   lines: Line[];
   /** Facts, items and notes this puts in the player's hands. */
   gives?: string[];
@@ -34,13 +38,13 @@ export interface Spot {
   person?: true;
   /** No label, only a faint glint: something the stage never asks for. */
   hidden?: true;
-  /** Stays out of sight until the player knows these. */
-  after?: string[];
+  /** Only there while this holds. */
+  when?: When;
   looks: Look[];
 }
 
 /** A cut-out drawn on top of a view's picture. */
-export interface Prop { art: string; at: [number, number]; height: number; flip?: true }
+export interface Prop { art: string; at: [number, number]; height: number; flip?: true; when?: When }
 
 export interface View {
   id: string;
@@ -51,11 +55,13 @@ export interface View {
   props?: Prop[];
   /** Where a narrow screen looks first, in percent from the left. */
   start: number;
+  /** Only seen in the story. There is no way there while searching. */
+  story?: true;
 }
 
 export interface Goal { fact: string; name: string; icon: string }
 
-/** What a choice does to another chapter, told without giving it away. */
+/** What a choice does further on, in this chapter or another one, told without giving it away. */
 export interface Ripple { to: StageId; when: string; text: string }
 
 export interface Option {
@@ -64,18 +70,43 @@ export interface Option {
   detail: string;
   /** Added when the player found the stage's secret. */
   known?: string;
-  art: string;
+  /** The words on the button that makes it final. */
+  act: string;
+  /** Who stands on the card: one cut-out, or the first in the list that fits. */
+  art: string | (When & { art: string })[];
   picture: string;
   /** What must stay in sight when a phone crops the picture, in percent from the left. */
   focus: number;
-  /** Where Mali stands in the picture's sky, in percent. */
-  star: [number, number];
+  /** Where Mali stands in the picture's sky, in percent. Left out when no sky is in sight. */
+  star?: [number, number];
+  /** What the place in the picture sounds like. */
+  ambience: string;
   lines: Line[];
   ripples: Ripple[];
 }
 
+export type PuzzleId = 'jumper' | 'route' | 'dish' | 'lock' | 'cells';
+
+export interface Puzzle {
+  id: PuzzleId;
+  /** What to do, in the lower panel. */
+  task: string;
+  /** The clue that lies beside the puzzle while it is being solved. */
+  note: string;
+  how: string;
+  /** For puzzles whose hints are the same for everyone. The others work out their own. */
+  hints?: string[];
+  /** Said beside the cost of a slip. */
+  slip: string;
+  /** On the result page: without a slip, and with {n} of them. */
+  clean: string;
+  slips: string;
+}
+
 export interface Stage {
   id: StageId;
+  /** Cut-outs that take the place of the usual ones here, such as the teacher once his box is unpacked. */
+  cast?: Partial<Record<Who, string>>;
   title: string;
   place: string;
   /** Seconds before impact when the stage starts. */
@@ -86,24 +117,30 @@ export interface Stage {
   seconds: number;
   /** Seconds that must be left for the time star. */
   timeStar: number;
+  /** More time, or less, because of an earlier choice. */
+  extra?: (When & { seconds: number; why: string })[];
   prologue?: string[];
   intro: { view: string; lines: Line[] };
   task: string;
+  /** Said when everything was found. */
+  ready: string;
   goals: Goal[];
   notes: { fact: string; title: string; text: string; by: string }[];
   views: View[];
   spots: Spot[];
-  hints: { needs?: string[]; not?: string[]; text: string }[];
-  puzzle: string;
-  /** The clue that lies beside the puzzle while it is being solved. */
-  puzzleNote: string;
-  puzzleHints: string[];
-  /** Headlights in the yard, lit when the engine starts. */
-  lights: [number, number][];
+  hints: (When & { text: string })[];
+  puzzle: Puzzle;
+  /** A key to turn once the puzzle is solved, and the headlights that come on. */
+  ignition?: { view: string; lights: [number, number][] };
   secret: { needs: string[]; name: string; lines: Line[] };
-  question: { view: string; lines: Line[]; ask: string };
+  /** side: where Khim stands while she talks, so she does not hide what the question is about. */
+  question: { view: string; lines: Line[]; ask: string; side: 'left' | 'right' };
   options: Option[];
+  /** The result page. lead is followed by the title of the choice. */
+  summary: { title: string; lead: string };
   fail: Line[];
+  /** The last stage of a chapter runs the clock down to zero, and then says this. */
+  epilogue?: string[];
 }
 
 export const TALK_COST = 10;

@@ -1,5 +1,6 @@
 import { settings } from '../engine/settings';
 import { startAmbience } from './ambience';
+import { startHeld, type Held, type HeldSound } from './held';
 import { startMusic } from './music';
 import { SFX, type Sfx } from './sfx';
 
@@ -21,6 +22,7 @@ class Sound {
   private heat = 0;
   private motor: { stop(): void } | null = null;
   private starter: { stop(): void } | null = null;
+  private held = new Map<Held, HeldSound>();
 
   /**
    * Browsers only allow sound after a tap, and phones may refuse the first kind of tap or stop the sound during a call.
@@ -77,6 +79,29 @@ class Sound {
     if (on === !!this.motor) return;
     this.motor?.stop();
     this.motor = on ? this.drone([[43, 'sawtooth', 0.075], [86.5, 'triangle', 0.05]], 11, 0.4, 260) : null;
+  }
+
+  /** A lasting sound at this loudness, 0 to 1. At 0 it ends. */
+  hold(name: Held, level: number): void {
+    const ctx = this.ctx;
+    if (ctx?.state !== 'running') return;
+    let it = this.held.get(name);
+    if (!it) {
+      if (!level) return;
+      this.held.set(name, (it = startHeld(ctx, this.buses!.sfx, name)));
+    }
+    it.gain.gain.setTargetAtTime(level, ctx.currentTime, 0.07);
+    if (level) return;
+    this.held.delete(name);
+    const { stop } = it;
+    setTimeout(stop, 700);
+  }
+
+  /** Ends everything that would otherwise go on by itself when a screen is left. */
+  quiet(): void {
+    this.engine(false);
+    this.crank(false);
+    for (const name of [...this.held.keys()]) this.hold(name, 0);
   }
 
   private drone(parts: [number, OscillatorType, number][], shake: number, depth: number, cut: number): { stop(): void } | null {

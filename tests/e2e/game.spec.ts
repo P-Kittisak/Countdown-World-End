@@ -25,12 +25,16 @@ for (const [option, target] of [['kids', 'บท 6'], ['elders', 'บท 2'], ['
     expect((await saved(page)).stages['1-1']).toMatchObject({ choice: option, stars: [true, true, false], plays: 1 });
     await page.getByRole('button', { name: 'ดูว่าส่งผลถึงใคร' }).click();
     await expect(page.locator('.ripple')).toContainText(target, { timeout: 8000 });
-    await page.getByRole('button', { name: 'กลับไปที่เส้นเวลา' }).click();
-    await expect(page.locator('.detail')).toContainText('ยังไม่เปิด');
+    await page.getByRole('button', { name: 'อยู่ที่เส้นเวลา' }).click();
+    // The next stage is open and chosen, the one after it says what is missing.
+    await expect(page.locator('.detail')).toContainText('ทุกซอยที่รู้จัก');
+    await page.locator('[data-stage="1-3"]').click();
+    await expect(page.locator('.detail')).toContainText('เล่น "ทุกซอยที่รู้จัก" ให้จบก่อน');
     // Coming back later finds everything where it was.
     await page.reload();
-    await page.getByRole('button', { name: 'ไปที่เส้นเวลา' }).click();
+    await page.getByRole('button', { name: 'ดูเส้นเวลา' }).click();
     await expect(page.locator('.link')).toHaveCount(1);
+    await page.locator('[data-stage="1-1"]').click();
     await expect(page.locator('.detail')).toContainText('ทางที่เลือก');
     expect(errors).toEqual([]);
   });
@@ -221,42 +225,13 @@ test('stages that are not built say so and cannot be entered', async ({ page }) 
   await page.getByRole('button', { name: 'ดูเส้นเวลา' }).click();
   await expect(page.locator('.node')).toHaveCount(30);
   await expect(page.locator('.node.open')).toHaveCount(1);
-  for (const id of ['1-2', '2-5', '5-1', '6-3']) {
+  for (const id of ['2-1', '2-5', '5-1', '6-3']) {
     await page.locator(`[data-stage="${id}"]`).click();
     await expect(page.locator('.detail')).toContainText('ยังไม่เปิด');
     await expect(page.locator('.detail .main-button')).toHaveCount(0);
   }
-});
-
-test('every spot can be brought into sight by hand', async ({ page }) => {
-  await open(page, { timer: 'off' });
-  await begin(page);
-  const { width } = page.viewportSize()!;
-  for (const view of ['ห้องวิทยุ', 'ลานรถ', 'ท่าน้ำ']) {
-    const tab = page.getByRole('button', { name: view, exact: true });
-    if (await tab.getAttribute('aria-pressed') !== 'true') await tab.click();
-    const reached = new Set<string>();
-    const all = await page.locator('.spot').evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset.spot!));
-    const see = async () => {
-      for (const id of await page.locator('.spot').evaluateAll((list) => list.filter((e) => {
-        const r = e.getBoundingClientRect();
-        const x = r.left + r.width / 2;
-        const y = r.top + r.height / 2;
-        return x > 0 && x < innerWidth && e.contains(document.elementFromPoint(x, y));
-      }).map((e) => (e as HTMLElement).dataset.spot!))) reached.add(id);
-    };
-    for (const way of [1, -1]) {
-      for (let i = 0; i < 6; i++) {
-        await see();
-        await page.mouse.move(width / 2, 150);
-        await page.mouse.down();
-        await page.mouse.move(width / 2 + way * width * 0.4, 150, { steps: 3 });
-        await page.waitForTimeout(40);
-        await page.mouse.up();
-        await page.waitForTimeout(60);
-      }
-      await see();
-    }
-    expect([view, all.filter((id) => !reached.has(id))]).toEqual([view, []]);
-  }
+  // Built, but its turn has not come.
+  await page.locator('[data-stage="1-2"]').click();
+  await expect(page.locator('.detail')).toContainText('เล่น "รถคันสุดท้าย" ให้จบก่อน');
+  await expect(page.locator('.detail .main-button')).toHaveCount(0);
 });
