@@ -1,6 +1,6 @@
 # แผนลงมือ
 
-**แบบ:** [DESIGN.md](DESIGN.md) **เนื้อเรื่อง:** [STORY.md](STORY.md) **สถานะ:** [PROGRESS.md](PROGRESS.md)
+**แบบ:** [DESIGN.md](DESIGN.md) **เนื้อเรื่อง:** `docs/STORY.md` (ไม่อยู่ใน git) **สถานะ:** [PROGRESS.md](PROGRESS.md)
 
 ## ข้อบังคับทุกงาน
 - Node 22.12 ขึ้นไป, TypeScript strict, ไม่มีไลบรารีตอนรันนอกจากไฟล์ฟอนต์

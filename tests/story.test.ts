@@ -83,7 +83,8 @@ describe('the plan of the game', () => {
   });
   it('has both front pages', () => expect(['title', 'title-tall'].filter((p) => !art(p))).toEqual([]));
   it('has a sky for every chapter', () => expect(CHAPTERS.filter((c) => !art(`skies/${c.sky}`)).map((c) => c.sky)).toEqual([]));
-  it('tells the same titles in the story document', () => {
+  // The document gives the whole story away, so it stays on the author's computer.
+  it.skipIf(!existsSync('docs/STORY.md'))('tells the same titles in the story document', () => {
     const doc = readFileSync('docs/STORY.md', 'utf8');
     for (const c of CHAPTERS.slice(0, 5)) for (const s of c.stages) expect(doc).toContain(`${s.id} ${s.title}`);
   });

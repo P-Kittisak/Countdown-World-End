@@ -1,6 +1,6 @@
 import type { StageId } from '../engine/types';
 
-/** aim: how well the interceptor strikes. people: how many are somewhere safe. The same table is told in docs/STORY.md. */
+/** aim: how well the interceptor strikes. people: how many are somewhere safe. */
 export interface Weight { name: string; aim?: number; people?: number }
 export type Choices = Partial<Record<StageId, string>>;
 

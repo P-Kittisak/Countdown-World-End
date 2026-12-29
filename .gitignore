@@ -1,6 +1,8 @@
 node_modules/
 dist/
 art/output/
+# gives the whole story away; kept on the author's computer only
+docs/STORY.md
 test-results/
 playwright-report/
 .playwright-mcp/
