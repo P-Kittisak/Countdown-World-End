@@ -10,6 +10,7 @@ const BUSES = ['music', 'ambience', 'sfx'] as const;
 /** Evens out the three groups, measured from rendered samples (tests/e2e/sound.spec.ts). */
 export const TRIM: Record<Bus, number> = { music: 3.4, ambience: 2.6, sfx: 2 };
 const AHEAD = 0.9;
+const loud = (b: Bus) => (settings.mute ? 0 : settings[b] * TRIM[b]);
 
 interface Player { schedule(until: number): void; stop?(): void }
 interface Layer { name: string; gain: GainNode; player: Player }
@@ -41,7 +42,7 @@ class Sound {
     limit.threshold.value = -9;
     limit.ratio.value = 8;
     limit.connect(ctx.destination);
-    const bus = (b: Bus) => { const g = ctx.createGain(); g.gain.value = settings[b] * TRIM[b]; g.connect(limit); return g; };
+    const bus = (b: Bus) => { const g = ctx.createGain(); g.gain.value = loud(b); g.connect(limit); return g; };
     this.ctx = ctx;
     this.buses = { music: bus('music'), ambience: bus('ambience'), sfx: bus('sfx') };
     setInterval(() => {
@@ -56,7 +57,7 @@ class Sound {
   /** Brings the volumes in line with the current settings. */
   refresh(): void {
     if (!this.ctx) return;
-    for (const b of BUSES) this.buses![b].gain.setTargetAtTime(settings[b] * TRIM[b], this.ctx.currentTime, 0.03);
+    for (const b of BUSES) this.buses![b].gain.setTargetAtTime(loud(b), this.ctx.currentTime, 0.03);
   }
 
   play(name: Sfx): void {

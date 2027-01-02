@@ -557,7 +557,8 @@ class StageRun {
     if (e.repeat || document.querySelector('dialog')) return;
     const loose = document.activeElement === document.body || !document.activeElement;
     if (loose && (e.key === ' ' || e.key === 'Enter')) { this.small.poke() || this.big.poke(); return; }
-    if (e.key === 'Escape') { this.pause(); return; }
+    // Without preventDefault the browser closes the window that this very key press opened.
+    if (e.key === 'Escape') { e.preventDefault(); this.pause(); return; }
     if (this.phase !== 'explore' && this.phase !== 'puzzle') return;
     // Physical keys, so it works while the keyboard is set to Thai.
     if (e.code === 'KeyH') this.hint();

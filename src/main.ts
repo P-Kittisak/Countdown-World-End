@@ -12,6 +12,7 @@ import type { Option, StageId } from './engine/types';
 import { CHAPTERS, STAGES } from './story';
 import { applyLook, openDialog } from './ui/dialogs';
 import { h } from './ui/dom';
+import { canFill, fill } from './ui/fullscreen';
 import { chapterRecap } from './ui/recap';
 import { playStage } from './ui/stage';
 import { timelineScreen } from './ui/timeline';
@@ -67,5 +68,7 @@ function play(id: StageId): void {
 }
 
 for (const tap of ['pointerup', 'click', 'keydown'] as const) addEventListener(tap, () => void sound.unlock(), true);
+// The physical key, so it works while the keyboard is set to Thai, and also from inside a window.
+addEventListener('keydown', (e) => { if (e.code === 'KeyF' && canFill() && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) void fill(); }, true);
 applyLook();
 title();

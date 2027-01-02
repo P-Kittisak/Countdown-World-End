@@ -3,7 +3,7 @@ import { localTime, minutes, StageClock, tMinus } from '../src/engine/clock';
 import { artFor, goalsDone, hintFor, linesFor, look, secondsFor, spotsIn } from '../src/engine/explore';
 import { Jumper } from '../src/engine/jumper';
 import { emptyProgress, isOpen, markOf, nextStage, parseProgress, pastFacts, record, starsFor } from '../src/engine/progress';
-import { DEFAULTS, parseSettings } from '../src/engine/settings';
+import { DEFAULTS, parseSettings, restFor } from '../src/engine/settings';
 import type { Stage, StageId } from '../src/engine/types';
 import { pasts, validateStage } from '../src/engine/validate';
 
@@ -144,6 +144,11 @@ describe('settings', () => {
   it('falls back per field and clamps', () => {
     expect(parseSettings('{"music":9,"timer":"x","textSpeed":0,"calm":true}')).toEqual({ ...DEFAULTS, music: 1, textSpeed: 0, calm: true });
     expect(parseSettings('nonsense')).toEqual(DEFAULTS);
+    expect(parseSettings('{"mute":true,"typing":"no","auto":"fast","bright":9}')).toEqual({ ...DEFAULTS, mute: true, auto: 'fast', bright: 1.5 });
+    // A longer line stays longer, and switched off it stays for good.
+    expect(restFor(60, 'fast')).toBeLessThan(restFor(60, 'slow'));
+    expect(restFor(20, 'normal')).toBeLessThan(restFor(60, 'normal'));
+    expect(restFor(1, 'off')).toBe(Infinity);
   });
 });
 

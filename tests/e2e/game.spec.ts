@@ -97,7 +97,7 @@ test('no window lets the clock slip on, and the rules of a run stay as it began'
   await page.getByRole('button', { name: 'ตั้งค่า' }).click();
   await still('settings');
   // Turning the countdown off now is for the next run: hints in this one keep their price.
-  await page.getByRole('radio', { name: 'ปิด', exact: true }).click();
+  await page.getByRole('radiogroup', { name: 'จับเวลา' }).getByRole('radio', { name: 'ปิด', exact: true }).click();
   await page.getByRole('button', { name: 'ปิด', exact: true }).click();
   const before = await clock(page);
   await page.getByRole('button', { name: /คำใบ้/ }).click();

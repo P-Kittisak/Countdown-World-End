@@ -1,5 +1,5 @@
 import { sound } from '../audio';
-import { settings } from '../engine/settings';
+import { restFor, settings } from '../engine/settings';
 import type { Face, Hero, Line, Stage, Who } from '../engine/types';
 import { CAST, FACES, figure } from '../story/cast';
 import { art, h, icon, jasmine, whole } from './dom';
@@ -8,7 +8,7 @@ import { art, h, icon, jasmine, whole } from './dom';
 const FLASH_HOLD = 2600;
 
 /** Thai vowels and tone marks sit on the letter before them, so typing steps by whole letters. The pattern is for browsers without a segmenter. */
-const split = (text: string): string[] => ('Segmenter' in Intl
+export const split = (text: string): string[] => ('Segmenter' in Intl
   ? [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(text)].map((s) => s.segment)
   : text.match(/[\s\S][\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]*/g) ?? []);
 
@@ -84,7 +84,19 @@ export class Talk {
     if (who === 'speaker') sound.play('chime');
 
     return new Promise((next) => {
-      const finish = () => { this.stop(); this.text.textContent = text; this.el.classList.add('ready'); this.tap = () => { this.tap = null; sound.play('next'); next(); }; };
+      const finish = () => {
+        this.stop();
+        this.text.textContent = text;
+        this.el.classList.add('ready');
+        this.tap = () => { this.stop(); sound.play('next'); next(); };
+        // Goes on by itself when the player wants that, but not behind an open window or a hidden tab.
+        let read = 0;
+        this.timer = window.setInterval(() => {
+          if (document.hidden || document.querySelector('dialog')) return;
+          read += 200;
+          if (read >= restFor(split(text).length, settings.auto)) this.tap?.();
+        }, 200);
+      };
       this.el.classList.remove('ready');
       if (line.flash && !settings.calm) {
         // Nobody taps this away before the sky has gone dark again.
@@ -106,7 +118,7 @@ export class Talk {
         i++;
         said.data = letters.slice(0, i).join('');
         rest.textContent = letters.slice(i).join('');
-        if (i % 3 === 1) sound.play(person?.far ? 'typeFar' : 'type');
+        if (i % 3 === 1 && settings.typing) sound.play(person?.far ? 'typeFar' : 'type');
         if (i >= letters.length) finish();
       }, settings.textSpeed);
     });
