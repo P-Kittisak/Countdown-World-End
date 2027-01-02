@@ -10,6 +10,7 @@ const measure = async () => {
   const { SFX } = await load<typeof import('../../src/audio/sfx')>('/src/audio/sfx.ts');
   const { HELD, startHeld } = await load<typeof import('../../src/audio/held')>('/src/audio/held.ts');
   const { TRIM } = await load<typeof import('../../src/audio/index')>('/src/audio/index.ts');
+  const { VOICES } = await load<typeof import('../../src/audio/voices')>('/src/audio/voices.ts');
   const { DEFAULTS } = await load<typeof import('../../src/engine/settings')>('/src/engine/settings.ts');
   const { khim, hz } = await load<typeof import('../../src/audio/synth')>('/src/audio/synth.ts');
 
@@ -46,6 +47,8 @@ const measure = async () => {
   const jobs: Promise<void>[] = [];
   const add = (name: string, ...args: Parameters<typeof render>) => jobs.push(render(...args).then((r) => { out[name] = r; }));
   for (const name of Object.keys(MUSIC)) for (const heat of name === 'rush' ? [0, 0.5, 1] : [0]) add(`music ${name} ${heat}`, 16, 'music', (c, o) => startMusic(c, o, name, () => heat).schedule(15.5));
+  // The other chapters play the same pieces on their own instruments.
+  for (const [i, voice] of VOICES.entries()) if (i) for (const name of i === 5 ? ['later', 'choose', 'after', 'finale'] : ['dusk', 'rush', 'still', 'choose', 'after']) add(`music ${name} of chapter ${i + 1}`, 10, 'music', (c, o) => startMusic(c, o, name, () => 0.5, voice).schedule(9.5));
   for (const name of Object.keys(AMBIENCE)) add(`ambience ${name}`, 12, 'ambience', (c, o) => startAmbience(c, o, name).schedule(11.5));
   for (const name of Object.keys(SFX)) add(`sfx ${name}`, 3, 'sfx', (c, o) => SFX[name as keyof typeof SFX](c, o, 0.02));
   for (const name of [...Object.keys(HELD), 'carrier'] as Parameters<typeof startHeld>[2][]) add(`held ${name}`, 4, 'sfx', (c, o) => { startHeld(c, o, name).gain.gain.value = 1; });

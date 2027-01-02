@@ -1,0 +1,98 @@
+{
+ "master": "output/elias/elias-1001.png",
+ "crop": [
+  194,
+  0,
+  512
+ ],
+ "face": [
+  [
+   372,
+   205
+  ],
+  [
+   380,
+   185
+  ],
+  [
+   430,
+   179
+  ],
+  [
+   445,
+   186
+  ],
+  [
+   460,
+   179
+  ],
+  [
+   512,
+   184
+  ],
+  [
+   520,
+   205
+  ],
+  [
+   522,
+   250
+  ],
+  [
+   515,
+   300
+  ],
+  [
+   500,
+   330
+  ],
+  [
+   470,
+   346
+  ],
+  [
+   440,
+   351
+  ],
+  [
+   410,
+   346
+  ],
+  [
+   385,
+   326
+  ],
+  [
+   372,
+   290
+  ],
+  [
+   368,
+   245
+  ]
+ ],
+ "feather": 3,
+ "seed": 21,
+ "takes": 2,
+ "denoise": 0.55,
+ "character": "masterpiece, best quality, newest, safe, solo, close-up portrait, original character, 1man, adult 52-year-old Swiss man with short salt-and-pepper hair, a neat short grey beard, weathered kind face with wrinkles, calm green eyes, grey scarf, brown vest. Very thin delicate lineart, soft cel shading with gentle gradients, television anime key visual quality, plain light grey background.",
+ "negative": "worst quality, low quality, blurry, artist name, text, watermark, nsfw, 3d, realistic, thick lips, lipstick, sweatdrop, tears, red mark, large nose shadow, forehead mark, hands, steam, emphasis lines, young, woman, long beard, clean-shaven",
+ "expressions": {
+  "serious": {
+   "prompt": "Serious, determined and focused, eyebrows lowered and slightly drawn together, steady strong gaze at viewer, firm closed mouth.",
+   "avoid": "smile, blush, scared, angry shouting"
+  },
+  "worried": {
+   "prompt": "Worried and uneasy, inner eyebrows raised, eyes looking down to the side, small slightly open mouth with downturned corners.",
+   "avoid": "smile, crying, angry"
+  },
+  "smile": {
+   "prompt": "Warm relieved closed-mouth smile, corners of the mouth clearly turned up, relaxed eyebrows, soft light blush, eyes open looking at viewer.",
+   "avoid": "sad, frown, open mouth, smug"
+  },
+  "surprised": {
+   "prompt": "Surprised, eyes wide open with small pupils, eyebrows raised high, small round open mouth.",
+   "avoid": "smile, screaming, sad"
+  }
+ }
+}

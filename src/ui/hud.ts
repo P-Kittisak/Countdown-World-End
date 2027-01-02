@@ -18,7 +18,7 @@ export class Hud {
   constructor(private readonly stage: Stage, onMenu: () => void) {
     const menu = h('button', { className: 'round menu', type: 'button', ariaLabel: 'พักเกม' }, icon('menu'));
     menu.onclick = onMenu;
-    this.face = h('div', { className: 'clock', role: 'timer' }, h('small', { textContent: 'ก่อนชนโลก' }), this.digits, this.local);
+    this.face = h('div', { className: 'clock', role: 'timer' }, h('small', { textContent: stage.calm ? 'สิบปีหลังจากนั้น' : 'ก่อนชนโลก' }), this.digits, this.local);
     this.el = h('div', { className: 'hud' }, h('p', { className: 'hud-stage' }, `บท ${stage.id[0]} ด่าน ${stage.id[2]}`, h('b', { textContent: stage.title })), this.face, menu);
   }
 
@@ -33,11 +33,12 @@ export class Hud {
     this.remain.classList.toggle('late', late);
     const remain = minutes(clock.left);
     if (this.remain.textContent !== remain) this.remain.textContent = remain;
-    const text = tMinus(this.stage.tMinus - clock.spent);
+    // The digits that ran for an hour only tell the time of day now.
+    const text = this.stage.calm ? localTime(this.stage.localStart).slice(0, 5) : tMinus(this.stage.tMinus - clock.spent);
     if (text === this.shown) return false;
     this.shown = text;
     this.digits.textContent = text;
-    this.local.textContent = `${localTime(this.stage.localStart + clock.spent)} ${this.stage.place}`;
+    this.local.textContent = this.stage.calm ? this.stage.place : `${localTime(this.stage.localStart + clock.spent)} ${this.stage.place}`;
     return true;
   }
 

@@ -57,7 +57,7 @@ def queue(image, prompt, negative, seed, denoise):
         "decode": node("VAEDecode", samples=["sample", 0], vae=["vae", 0]),
         "save": node("PreviewImage", images=["decode", 0]),
     }
-    return json.loads(call("/api/prompt", json.dumps({"prompt": graph}).encode(), {"Content-Type": "application/json"}))["prompt_id"]
+    return json.loads(call("/api/prompt", json.dumps({"prompt": graph, "front": True}).encode(), {"Content-Type": "application/json"}))["prompt_id"]
 
 
 def fetch(job):

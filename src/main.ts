@@ -4,8 +4,10 @@ import '@fontsource/mali/500.css';
 import '@fontsource/saira-extra-condensed/600.css';
 import './style.css';
 import './puzzles.css';
+import './play.css';
 import { sound } from './audio';
-import { clearProgress, emptyProgress, loadProgress, nextStage, pastFacts, record, saveProgress } from './engine/progress';
+import { earnedBetween } from './engine/memories';
+import { clearProgress, emptyProgress, loadProgress, nextStage, outcome, pastFacts, record, saveProgress, sawEnding } from './engine/progress';
 import type { Option, StageId } from './engine/types';
 import { CHAPTERS, STAGES } from './story';
 import { applyLook, openDialog } from './ui/dialogs';
@@ -24,6 +26,7 @@ function open(build: () => () => void): void {
   leave();
   app.replaceChildren();
   sound.quiet();
+  sound.voice(1);
   leave = build();
 }
 
@@ -37,7 +40,7 @@ const next = () => nextStage(progress, ORDER, (id) => !!STAGES[id]);
 
 function title(): void {
   const id = next();
-  open(() => titleScreen(app, { ...(id && { next: STAGES[id]! }), started: Object.keys(progress.stages).length > 0, play: (s) => play(s.id), timeline: () => timeline(), reset }));
+  open(() => titleScreen(app, { ...(id && { next: STAGES[id]! }), started: Object.keys(progress.stages).length > 0, progress, play: (s) => play(s.id), timeline: () => timeline(), reset }));
 }
 
 function timeline(news?: { from: StageId; option: Option }): void {
@@ -51,8 +54,12 @@ function play(id: StageId): void {
     ...(progress.stages[id] && { before: progress.stages[id] }),
     past: pastFacts(progress, id),
     finished: (result) => {
+      const before = progress;
       progress = record(progress, id, result);
+      const end = stage.last && outcome(progress);
+      if (end) progress = sawEnding(progress, end, result.choice);
       if (!saveProgress(progress)) openDialog('บันทึกไม่ได้', [h('p', { textContent: 'เบราว์เซอร์ไม่ยอมให้เก็บข้อมูล เล่นต่อได้ แต่ความคืบหน้าจะหายเมื่อปิดหน้านี้' })]);
+      return earnedBetween(before, progress);
     },
     chapter: () => chapterRecap(progress, Number(id[0])),
     leave: (option) => timeline(option && { from: id, option }),

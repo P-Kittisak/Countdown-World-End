@@ -1,3 +1,4 @@
+import { ending, totals, WORLD, type Choices, type EndingId } from '../story/outcome';
 import type { Stage, StageId } from './types';
 
 /** Time left, no mistakes, secret found. */
@@ -9,15 +10,32 @@ export interface StageResult {
   /** Marks the opening talk that was heard. When an earlier choice changes that talk, it is told again. */
   heard?: number;
 }
-export interface Progress { version: 1; stages: Partial<Record<StageId, StageResult & { plays: number }>> }
+export interface Progress {
+  version: 1;
+  stages: Partial<Record<StageId, StageResult & { plays: number }>>;
+  /** Endings that were seen, with what was done about the letter: 'rain:open'. */
+  endings?: string[];
+}
 
 export const emptyProgress = (): Progress => ({ version: 1, stages: {} });
 
 export const markOf = (texts: string[]) => [...texts.join('|')].reduce((n, c) => (n * 31 + c.codePointAt(0)!) | 0, 7);
 
-export const starsFor = (stage: Stage, run: { left: number; mistakes: number; secret: boolean; timed: boolean }): Stars =>
+export const starsFor = (stage: Stage, run: { left: number; mistakes: number; secret: boolean; timed: boolean; all?: boolean }): Stars =>
   // Rounded the way the clock shows it: a player who reads 1:00 has a minute left.
-  [run.timed && Math.ceil(run.left) >= stage.timeStar, run.mistakes === 0, run.secret];
+  [stage.calm ? !!run.all : run.timed && Math.ceil(run.left) >= stage.timeStar, run.mistakes === 0, run.secret];
+
+export const choicesOf = (progress: Progress): Choices =>
+  Object.fromEntries(Object.entries(progress.stages).map(([id, r]) => [id, r!.choice]));
+
+/** How the hour ended, once all five people have lived it. */
+export function outcome(progress: Progress): EndingId | undefined {
+  return needed('6-1').every((id) => progress.stages[id]) ? ending(choicesOf(progress)) : undefined;
+}
+export const weight = (progress: Progress) => totals(choicesOf(progress));
+
+export const sawEnding = (progress: Progress, end: EndingId, letter: string): Progress =>
+  ({ ...progress, endings: [...new Set([...(progress.endings ?? []), `${end}:${letter}`])] });
 
 /** Stars and the best time stay forever. The newest choice is the one the other chapters live with. */
 export function record(progress: Progress, id: StageId, result: StageResult): Progress {
@@ -41,7 +59,8 @@ export function record(progress: Progress, id: StageId, result: StageResult): Pr
 export function pastFacts(progress: Progress, before: StageId): string[] {
   return (Object.entries(progress.stages) as [StageId, StageResult][])
     .filter(([id]) => id < before)
-    .flatMap(([id, r]) => [`${id}:${r.choice}`, ...(r.stars[2] ? [`${id}:secret`] : [])]);
+    .flatMap(([id, r]) => [`${id}:${r.choice}`, ...(r.stars[2] ? [`${id}:secret`] : [])])
+    .concat(before[0] === '6' && outcome(progress) ? WORLD[outcome(progress)!] : []);
 }
 
 /** What has to be finished before a stage opens: the one before it, chapter 1 for the other people of the hour, and everybody's hour for the years after. */
@@ -66,7 +85,10 @@ export function parseProgress(json: string | null): Progress {
     const sound = raw.version === 1 && typeof raw.stages === 'object' && raw.stages !== null
       && Object.entries(raw.stages).every(([id, r]) => /^[1-6]-[1-5]$/.test(id) && Array.isArray(r.stars) && r.stars.length === 3
         && r.stars.every((s) => typeof s === 'boolean') && typeof r.choice === 'string' && Number.isFinite(r.left) && Number.isFinite(r.plays));
-    return sound ? raw : emptyProgress();
+    if (!sound) return emptyProgress();
+    // Endings came later than the rest. A damaged list only costs the list.
+    if (raw.endings !== undefined && !(Array.isArray(raw.endings) && raw.endings.every((e) => typeof e === 'string'))) delete raw.endings;
+    return raw;
   } catch { return emptyProgress(); }
 }
 

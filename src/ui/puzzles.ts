@@ -3,11 +3,18 @@ import { cellsView } from './cells';
 import { dishView } from './dish';
 import { jumperView } from './jumper';
 import { lockView } from './lock';
+import { blinkView, patternView, photoView, sortView } from './play/after';
+import { gearsView, knockView, packView, ringsView } from './play/alps';
+import { filterView, matchView, orbitView, replyView, scatterView } from './play/maryland';
+import { hatchView, powerView, seekView, sightView, steerView } from './play/orbit';
+import { countView, crowdView, railsView, stepsView, tilesView } from './play/tokyo';
 import { routeView } from './route';
 
 /** What a puzzle may ask of the stage around it. */
 export interface PuzzleHelp {
   puzzle: Puzzle;
+  /** What the player knows and did, for puzzles that remember an earlier choice. */
+  facts: ReadonlySet<string>;
   /** Says what went wrong and takes the time for it. */
   slip(text: string): void;
   /** Says something that costs nothing. */
@@ -30,4 +37,11 @@ export interface PuzzleView {
   close(): void;
 }
 
-export const PUZZLES: Record<PuzzleId, (help: PuzzleHelp) => PuzzleView> = { jumper: jumperView, route: routeView, dish: dishView, lock: lockView, cells: cellsView };
+export const PUZZLES: Record<PuzzleId, (help: PuzzleHelp) => PuzzleView> = {
+  jumper: jumperView, route: routeView, dish: dishView, lock: lockView, cells: cellsView,
+  crowd: crowdView, tiles: tilesView, rails: railsView, steps: stepsView, count: countView,
+  filter: filterView, orbit: orbitView, match: matchView, scatter: scatterView, reply: replyView,
+  gears: gearsView, pack: packView, knock: knockView, rings: ringsView,
+  hatch: hatchView, seek: seekView, power: powerView, steer: steerView, sight: sightView,
+  photo: photoView, pattern: patternView, sort: sortView, blink: blinkView,
+};

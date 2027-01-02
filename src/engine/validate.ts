@@ -1,14 +1,39 @@
-import { DECISIONS } from '../story/outcome';
+import { DECISIONS, WORLD } from '../story/outcome';
 import { artFor, fits, goalsDone, hintFor, spotsIn } from './explore';
 import type { Stage, StageId, When } from './types';
 
-/** Every way the earlier stages of the chapter can have gone, with all of their secrets found and with none. */
-export function pasts(id: StageId): Set<string>[] {
-  const chapter = id[0]!;
-  const before = Array.from({ length: Number(id[2]) - 1 }, (_, i) => `${chapter}-${i + 1}` as StageId);
+/** Everything a stage can say, show or ask for, with its conditions. */
+function conditions(stage: Stage): When[] {
+  return [
+    ...stage.goals.map((g) => ({ needs: [g.fact] })), ...stage.notes.map((n) => ({ needs: [n.fact] })), { needs: stage.secret.needs }, ...stage.hints, ...(stage.extra ?? []),
+    ...stage.spots.flatMap((s) => [s.when ?? {}, ...s.looks.flatMap((l) => [l, ...l.lines])]), ...stage.views.flatMap((v) => (v.props ?? []).map((p) => p.when ?? {})),
+    ...(stage.prologue ?? []).filter((p) => typeof p !== 'string'), ...stage.intro.lines, ...stage.question.lines, ...stage.secret.lines, ...stage.fail,
+    ...stage.options.flatMap((o) => [...o.lines, ...(typeof o.art === 'string' ? [] : o.art)]),
+  ];
+}
+
+/** Facts from elsewhere that make a difference in this stage. */
+const askedFor = (stage: Stage) => new Set(conditions(stage).flatMap((c) => [...(c.needs ?? []), ...(c.not ?? [])]).filter((f) => /^([1-6]-[1-5]|end):/.test(f)));
+
+/**
+ * Every way the stages before this one can have gone, as far as this one cares, with all of their secrets found and with none.
+ * Chapters 2 to 5 can be played in any order, so each of them may also not have happened yet.
+ */
+export function pasts(stage: Stage): Set<string>[] {
+  const asked = askedFor(stage);
+  const from = [...new Set([...asked].map((f) => f.split(':')[0]!))].sort();
   let ways: string[][] = [[]];
-  for (const s of before) ways = ways.flatMap((w) => Object.keys(DECISIONS[s] ?? {}).map((c) => [...w, `${s}:${c}`]));
-  return ways.flatMap((w) => [new Set(w), new Set([...w, ...before.map((s) => `${s}:secret`)])]);
+  for (const s of from) {
+    if (s === 'end') { ways = ways.flatMap((w) => Object.values(WORLD).map((facts) => [...w, ...facts])); continue; }
+    const known = Object.keys(DECISIONS[s as StageId] ?? {});
+    // Only secrets of that stage are asked for: its choices make no difference.
+    const choices = [...asked].some((f) => f.startsWith(`${s}:`) && f !== `${s}:secret`) ? known.map((c) => `${s}:${c}`) : [];
+    const later = s[0] !== '1' && s[0] !== stage.id[0] && stage.id[0] !== '6';
+    const list = [...choices, ...(later ? [''] : [])];
+    if (list.length) ways = ways.flatMap((w) => list.map((c) => (c ? [...w, c] : w)));
+  }
+  const secrets = [...asked].filter((f) => f.endsWith(':secret'));
+  return ways.flatMap((w) => (secrets.length ? [new Set(w), new Set([...w, ...secrets])] : [new Set(w)]));
 }
 
 /** Finds writing mistakes a player would get stuck on. An empty list means the stage can be finished whatever came before it. */
@@ -16,8 +41,8 @@ export function validateStage(stage: Stage): string[] {
   const problems = new Set<string>();
   const say = (p: string) => problems.add(p);
   const views = new Set(stage.views.map((v) => v.id));
-  const history = pasts(stage.id);
-  const given = new Set([...stage.spots.flatMap((s) => s.looks.flatMap((l) => l.gives ?? [])), ...history.flatMap((h) => [...h])]);
+  const history = pasts(stage);
+  const given = new Set([...stage.spots.flatMap((s) => s.looks.flatMap((l) => l.gives ?? [])), ...askedFor(stage)]);
 
   const need = (where: string, c?: When) => [...(c?.needs ?? []), ...(c?.not ?? [])].forEach((f) => { if (!given.has(f)) say(`${where} asks for "${f}", which nothing gives`); });
   stage.goals.forEach((g) => need('goal', { needs: [g.fact] }));
@@ -27,7 +52,13 @@ export function validateStage(stage: Stage): string[] {
   (stage.extra ?? []).forEach((e) => need('extra time', e));
   for (const s of stage.spots) { need(s.id, s.when); for (const l of s.looks) { need(s.id, l); l.lines.forEach((x) => need(s.id, x)); } }
   for (const v of stage.views) (v.props ?? []).forEach((p) => need(`${p.art} in ${v.id}`, p.when));
-  for (const l of [...stage.intro.lines, ...stage.question.lines, ...stage.secret.lines, ...stage.fail, ...stage.options.flatMap((o) => o.lines)]) need('a line', l);
+  for (const l of [...(stage.prologue ?? []).filter((p) => typeof p !== 'string'), ...stage.intro.lines, ...stage.question.lines, ...stage.secret.lines, ...stage.fail, ...stage.options.flatMap((o) => o.lines)]) need('a line', l);
+  // A fact of an earlier stage is a choice of that stage, or its secret.
+  for (const f of askedFor(stage)) {
+    const [s, c] = f.split(':') as [StageId | 'end', string];
+    if (s !== 'end' && (s >= stage.id || (c !== 'secret' && !DECISIONS[s]?.[c]))) say(`"${f}" can never have happened before ${stage.id}`);
+    if (s === 'end' && (stage.id[0] !== '6' || !Object.values(WORLD).flat().includes(f))) say(`"${f}" is not known in ${stage.id}`);
+  }
 
   for (const v of [stage.intro.view, stage.question.view, ...(stage.ignition ? [stage.ignition.view] : [])]) if (!views.has(v)) say(`There is no view ${v}`);
   if (new Set(stage.spots.map((s) => s.id)).size !== stage.spots.length) say('Two spots share an id');
@@ -76,7 +107,7 @@ export function validateStage(stage: Stage): string[] {
   const known = DECISIONS[stage.id] ?? {};
   for (const o of stage.options) {
     if (!known[o.id]) say(`Choice ${o.id} is not in the table of outcomes`);
-    if (!o.ripples.length) say(`Choice ${o.id} leads nowhere`);
+    if (!o.ripples.length && stage.id[0] !== '6') say(`Choice ${o.id} leads nowhere`);
     for (const r of o.ripples) if (r.to <= stage.id) say(`Choice ${o.id} points back at ${r.to}`);
   }
   if (stage.options.length !== Object.keys(known).length) say('The stage and the table of outcomes list different choices');

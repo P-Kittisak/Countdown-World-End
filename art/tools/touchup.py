@@ -270,4 +270,143 @@ def quiet(im):
     return im
 
 
-TOUCH = {"cg-quiet": quiet, "bank": bank, "radio": radio, "yard": yard, "cross": cross, "stand": stand, "control": control, "edge": edge, "lock": lock}
+def blank(*quads):
+    """Posters, signs and dials on which the drawing wrote nonsense: each shape is filled with its own paper colour, light to dark the way the paper was."""
+    def work(im):
+        k = im.width / BASE
+        a = np.asarray(im).astype(np.float32)
+        for quad in quads:
+            shape = Image.new("L", im.size, 0)
+            ImageDraw.Draw(shape).polygon([(x * k, y * k) for x, y in quad], fill=255)
+            hit = np.asarray(shape) > 0
+            ys, xs = np.nonzero(hit)
+            light = a[ys, xs].mean(-1)
+            # Paper is the most common tone; ink is whatever lies far from it.
+            tone = np.histogram(light, 24)
+            top = int(np.argmax(tone[0]))
+            paper = (light >= tone[1][max(0, top - 1)]) & (light <= tone[1][min(24, top + 2)])
+            base = np.stack([np.ones_like(xs), xs / im.width, ys / im.height], 1).astype(np.float64)
+            fit = np.linalg.lstsq(base[paper], a[ys, xs][paper], rcond=None)[0]
+            flat = a.copy()
+            flat[ys, xs] = np.clip(base @ fit, 0, 255)
+            soft = np.asarray(shape.filter(ImageFilter.GaussianBlur(1.1 * k))).astype(np.float32)[..., None] / 255
+            a = a * (1 - soft) + flat * soft
+        return Image.fromarray(a.round().astype("uint8"))
+    return work
+
+
+def dials(hour, minute, *clocks):
+    """Clock faces with wrong numbers get plain strokes and the same time. Each clock: centre x, y, radius of the face."""
+    def work(im):
+        k = im.width / BASE
+        im = im.copy()
+        for cx, cy, r in clocks:
+            s, half = 4, round((r + 2) * k)
+            x0, y0 = round(cx * k) - half, round(cy * k) - half
+            old = im.crop((x0, y0, x0 + 2 * half, y0 + 2 * half))
+            a = np.asarray(old).astype(np.float32)
+            yy, xx = np.mgrid[0:2 * half, 0:2 * half]
+            inside = np.hypot(xx - half, yy - half) < r * k * .97
+            light = a.mean(-1)
+            paper = inside & (light > np.percentile(light[inside], 45))
+            base = np.stack([np.ones_like(xx), xx / half, yy / half], -1).astype(np.float64)
+            fit = np.linalg.lstsq(base[paper], a[paper], rcond=None)[0]
+            face = Image.fromarray(np.clip(base @ fit, 0, 255).astype("uint8")).resize((2 * half * s,) * 2, Image.BICUBIC)
+            d = ImageDraw.Draw(face)
+            mid, R, ink = half * s, r * k * s, (38, 42, 50)
+            ray = lambda turn, far: (mid + R * far * np.sin(turn), mid - R * far * np.cos(turn))
+            for i in range(12):
+                d.line([ray(i * np.pi / 6, .9), ray(i * np.pi / 6, .7 if i % 3 == 0 else .79)], fill=ink, width=max(3, round(R * (.07 if i % 3 == 0 else .045))))
+            d.line([ray((hour + minute / 60) * np.pi / 6 + np.pi, .12), ray((hour + minute / 60) * np.pi / 6, .5)], fill=ink, width=round(R * .1))
+            d.line([ray(minute * np.pi / 30 + np.pi, .15), ray(minute * np.pi / 30, .76)], fill=ink, width=round(R * .06))
+            d.ellipse([mid - R * .07, mid - R * .07, mid + R * .07, mid + R * .07], fill=ink)
+            face = face.resize((2 * half,) * 2, Image.LANCZOS)
+            cover = Image.fromarray((np.clip(r * k * .97 - np.hypot(xx - half, yy - half), 0, 1) * 255).astype("uint8"))
+            im.paste(face, (x0, y0), cover)
+        return im
+    return work
+
+
+def plate(im):
+    """The number plate Pao finds ten years on is the one from the first stage."""
+    at = lambda *z: [(640 + x / 6, 310 + y / 6) for x, y in z]
+    im = blank(at((510, 320), (940, 330), (925, 480), (905, 572), (765, 568), (745, 645), (695, 660), (690, 730), (510, 725)))(im)
+    k = im.width / BASE
+    s = 4
+    tag = Image.new("RGBA", (round(122 * k * s), round(46 * k * s)))
+    d = ImageDraw.Draw(tag)
+    words(d, (tag.width / 2, tag.height / 2), "มล 6000", font=font(29 * k * s), fill=(44, 46, 44, 235), anchor="mm")
+    tag = tag.rotate(-1.4, Image.BICUBIC).resize((round(122 * k), round(46 * k)), Image.LANCZOS)
+    im = im.convert("RGBA")
+    im.alpha_composite(tag, (round((640 + 725 / 6 - 61) * k), round((310 + 430 / 6 - 23) * k)))
+    return im.convert("RGB")
+
+
+def steel(box, middle, r):
+    """Shuts the black mouth of a tunnel with the back of a round steel door: plates, bars, bolts, and a wheel in the middle."""
+    def work(im):
+        k = im.width / BASE
+        s = 4
+        size = round(2 * r * k)
+        door = Image.new("RGB", (size * s, size * s))
+        d = ImageDraw.Draw(door)
+        full = size * s
+        for y in range(full):
+            t = y / full
+            d.line([(0, y), (full, y)], fill=tuple(round(a * (1 - t) + b * t) for a, b in ((104, 52), (118, 62), (124, 70))))
+        at = lambda x, y: (full * (.5 + x / 2), full * (.5 + y / 2))
+        ink = (26, 32, 38)
+        for x in (-.33, .33):
+            d.line([at(x, -1), at(x, 1)], fill=ink, width=round(full * .008))
+        for y in (-.42, .3):
+            d.rectangle([at(-1, y - .055), at(1, y + .055)], fill=(74, 84, 90), outline=ink, width=round(full * .006))
+            for x in (-.8, -.5, -.18, .18, .5, .8):
+                px, py = at(x, y)
+                d.ellipse([px - full * .013, py - full * .013, px + full * .013, py + full * .013], fill=(150, 142, 126), outline=ink, width=round(full * .004))
+        for rad, colour, w in ((.25, (150, 92, 62), .032), (.06, (150, 92, 62), .05)):
+            a, b = at(-rad, -.06 - rad), at(rad, -.06 + rad)
+            d.ellipse([*a, *b], outline=ink, width=round(full * (w + .012)))
+            d.ellipse([a[0] + full * .005, a[1] + full * .005, b[0] - full * .005, b[1] - full * .005], outline=colour, width=round(full * w))
+        for i in range(3):
+            a = i * np.pi / 3
+            d.line([at(-.23 * np.cos(a), -.06 - .23 * np.sin(a)), at(.23 * np.cos(a), -.06 + .23 * np.sin(a))], fill=(150, 92, 62), width=round(full * .018))
+        door = door.resize((size, size), Image.LANCZOS)
+        flat = im.copy()
+        flat.paste(door, (round((middle[0] - r) * k), round((middle[1] - r) * k)))
+        x0, y0, x1, y1 = (round(v * k) for v in box)
+        dark = np.asarray(im.convert("L")).astype(np.float32)
+        hole = np.zeros(dark.shape, bool)
+        hole[y0:y1, x0:x1] = dark[y0:y1, x0:x1] < 46
+        parts, _ = nd.label(hole)
+        mouth = nd.binary_fill_holes(nd.binary_closing(parts == parts[round(middle[1] * k), round(middle[0] * k)], iterations=3))
+        soft = Image.fromarray((mouth * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(.8 * k))
+        return Image.composite(flat, im, soft)
+    return work
+
+
+def overcast(box, top, low):
+    """An empty white sky gets the grey of snow clouds, so that a white star can stand in it. Mountains and snow keep their colours."""
+    def work(im):
+        k = im.width / BASE
+        a = np.asarray(im).astype(np.float32)
+        x0, y0, x1, y1 = (round(v * k) for v in box)
+        part = a[y0:y1, x0:x1]
+        white = np.clip((part.min(-1) - 214) / 24, 0, 1)
+        joined, _ = nd.label(white > .5)
+        sky = joined == np.bincount(joined[:max(4, round(8 * k))].ravel())[1:].argmax() + 1
+        cover = nd.gaussian_filter((nd.binary_dilation(sky, iterations=2)).astype(np.float32), 1.1 * k) * np.clip(white * 1.4, 0, 1)
+        t = np.linspace(0, 1, y1 - y0)[:, None, None]
+        cover = cover * np.clip((1 - t[..., 0]) / .55, 0, 1)     # the light stays over the horizon
+        grey = np.array(top) * (1 - t) + np.array(low) * t
+        a[y0:y1, x0:x1] = part * (1 - cover[..., None]) + grey * cover[..., None]
+        return Image.fromarray(a.clip(0, 255).round().astype("uint8"))
+    return work
+
+
+# Chapters 2 to 6: what had to be blanked, in the coordinates of the 1344 x 768 drawings.
+BLANK = {
+    "cg-truth": blank([(266, 298), (348, 300), (348, 346), (268, 344)]),
+    "car": blank([(898, 47.5), (1028.5, 0), (1041.5, 43.5), (912.5, 87.5)], [(1050, 0), (1172, 0), (1061, 37)]),
+}
+
+TOUCH = {**BLANK, "cg-plate": plate, "af-platform": dials(10, 24, (420, 129, 46), (433.5, 251, 24)), "great-door": overcast((330, 0, 1344, 372), (112, 134, 164), (214, 222, 234)), "tunnel-shut": steel((540, 270, 750, 490), (645, 388), 108), "cg-quiet": quiet, "bank": bank, "radio": radio, "yard": yard, "cross": cross, "stand": stand, "control": control, "edge": edge, "lock": lock}

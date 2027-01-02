@@ -1,7 +1,7 @@
 import { sound } from '../audio';
 import { settings } from '../engine/settings';
-import type { Face, Line, Stage, Who } from '../engine/types';
-import { CAST, figure } from '../story/cast';
+import type { Face, Hero, Line, Stage, Who } from '../engine/types';
+import { CAST, FACES, figure } from '../story/cast';
 import { art, h, icon, jasmine, whole } from './dom';
 
 /** How long the flash keeps the stage, in milliseconds. */
@@ -114,7 +114,7 @@ export class Talk {
 
   /** Whoever comes forward to speak leaves their place in the scene, so nobody is there twice. */
   private step(name: string): void {
-    if (this.big) this.root.querySelectorAll<HTMLElement>('.prop').forEach((p) => p.classList.toggle('forward', p.dataset.art!.replace(/-(dusk|dim|blue|night)$/, '') === name));
+    if (this.big) this.root.querySelectorAll<HTMLElement>('.prop').forEach((p) => p.classList.toggle('forward', p.dataset.art!.replace(/-(dusk|dim|blue|night|rail|dawn|snow|rock|orbit|day)$/, '') === name));
   }
 
   private show(who: Who): void {
@@ -126,7 +126,7 @@ export class Talk {
       Object.assign(this.bust.style, { backgroundImage: `url("${src}")`, backgroundSize: `${width}% auto`, backgroundPosition: `${x}% ${y}%` });
     }
     if (!this.big) return;
-    // Khim stays on stage while the radio talks; anyone else replaces her.
+    // The hero stays on stage while the radio talks; anyone else replaces them.
     if (!src) { this.cast.classList.add('listening'); return; }
     this.cast.classList.remove('listening');
     this.step(name);
@@ -136,4 +136,4 @@ export class Talk {
   }
 }
 
-export const preloadFaces = (faces: Face[]) => faces.forEach((f) => { new Image().src = art(`people/khim-${f}`); });
+export const preloadFaces = (hero: Hero) => FACES.forEach((f) => { new Image().src = art(`people/${hero}-${f}`); });

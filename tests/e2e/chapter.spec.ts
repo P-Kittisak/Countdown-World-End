@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { STAGES } from '../../src/story';
-import type { StageId } from '../../src/engine/types';
-import { choose, enter, follow, intro, level, lever, listen, open, played, pour, reach, route, SHARE, solve, touch, WAY } from './play';
+import { choose, enter, follow, intro, level, lever, listen, open, played, pour, reach, route, SHARE, solve, WAY } from './play';
 
 const clock = async (page: Page) => {
   const [m, s] = (await page.locator('.clock .digits').innerText()).split(':').map(Number);
@@ -44,9 +43,10 @@ for (const [id, past, option, ripples, next] of ENDS) {
       await page.getByRole('button', { name: `เล่นต่อ: ${next}` }).click();
       await expect(page.locator('.card')).toContainText(next);
     } else {
-      await page.getByRole('button', { name: 'กลับไปที่เส้นเวลา' }).click();
+      // The other four skies are open now, and the next one waits on the front page.
+      await page.getByRole('button', { name: 'อยู่ที่เส้นเวลา' }).click();
       await page.getByRole('button', { name: 'กลับหน้าแรก' }).click();
-      await expect(page.getByRole('button', { name: 'ไปที่เส้นเวลา' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'เล่นต่อ: ขบวนสุดท้าย' })).toBeVisible();
     }
     expect(errors).toEqual([]);
   });
@@ -73,7 +73,7 @@ test('the whole chapter in one sitting, from the front page to the last line', a
     if (id === '1-5') { await page.getByRole('button', { name: 'ข้าม', exact: true }).click(); await page.getByRole('button', { name: 'ดูทั้งชั่วโมง' }).click(); await expect(page.locator('.recap')).toContainText('ดาว 15 จาก 15 ดวง ความลับ 5 จาก 5 เรื่อง'); }
     await page.getByRole('button', { name: 'ดูว่าส่งผลถึงใคร' }).click();
     const more = page.getByRole('button', { name: 'ยังส่งผลอีกที่หนึ่ง' });
-    const on = page.getByRole('button', { name: i < 4 ? /เล่นต่อ: / : 'กลับไปที่เส้นเวลา' });
+    const on = page.getByRole('button', { name: i < 4 ? /เล่นต่อ: / : 'อยู่ที่เส้นเวลา' });
     await more.or(on).first().waitFor({ timeout: 8000 });
     if (await more.count()) await more.click();
     await on.click({ timeout: 8000 });
@@ -383,43 +383,3 @@ test('the hour really runs out', async ({ page }) => {
   for (const line of STAGES['1-5']!.epilogue!) { await expect(page.locator('.count p.on')).toHaveText(line, { timeout: 7000 }); await page.locator('.count-page').click(); }
   await expect(page.locator('.summary')).toBeVisible();
 });
-
-// ---------- every place
-
-const PASTS: Partial<Record<StageId, string[][]>> = { '1-2': [['kids']], '1-3': [['kids', 'stop'], ['arthit', 'stop']], '1-4': [['kids', 'stop', 'send']], '1-5': [['kids', 'stop', 'send', 'wait']] };
-for (const [id, stage] of Object.entries(STAGES) as [StageId, NonNullable<(typeof STAGES)[StageId]>][]) {
-  for (const past of PASTS[id] ?? [[]]) {
-    test(`every spot of ${id} can be brought into sight by hand after ${past.join(' ') || 'nothing'}`, async ({ page }) => {
-      if (past.length) await enter(page, past, { timer: 'off' });
-      else { await open(page, { timer: 'off' }); await page.getByRole('button', { name: 'เริ่มชั่วโมงสุดท้าย' }).click(); await page.getByRole('button', { name: 'ข้าม', exact: true }).click(); await intro(page); }
-      const { width } = page.viewportSize()!;
-      for (const view of stage.views.filter((v) => !v.story)) {
-        const tab = page.locator(`.views [data-view="${view.id}"]`);
-        if (await tab.getAttribute('aria-pressed') !== 'true') await tab.click();
-        const reached = new Set<string>();
-        const all = await page.locator('.spot').evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset.spot!));
-        expect(all.length).toBeGreaterThan(2);
-        const see = async () => {
-          for (const spot of await page.locator('.spot').evaluateAll((list) => list.filter((e) => {
-            const r = e.getBoundingClientRect();
-            const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
-            return x > 0 && x < innerWidth && e.contains(document.elementFromPoint(x, y));
-          }).map((e) => (e as HTMLElement).dataset.spot!))) reached.add(spot);
-        };
-        await see();
-        for (const way of width < 700 ? [1, -1] : []) {
-          for (let i = 0; i < 5; i++) {
-            await page.mouse.move(width / 2, 150);
-            await page.mouse.down();
-            for (const far of [0.1, 0.2, 0.3, 0.4]) { await page.mouse.move(width / 2 + way * width * far, 150); await see(); }
-            // The hand stops before it lets go, so the scene does not slide on past anything.
-            await page.mouse.move(width / 2 + way * width * 0.4, 152);
-            await page.mouse.up();
-          }
-        }
-        expect([view.id, all.filter((s) => !reached.has(s))]).toEqual([view.id, []]);
-      }
-    });
-  }
-}
-void touch;

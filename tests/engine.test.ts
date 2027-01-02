@@ -215,10 +215,16 @@ describe('one stage after another', () => {
     expect([artFor('khim', none), artFor(art, none), artFor(art, new Set(['1-1:kids']))]).toEqual(['khim', 'nam', 'soi']);
   });
   it('lists every way a chapter can have gone', () => {
-    expect(pasts('1-1').map((p) => p.size)).toEqual([0, 0]);
-    // Three choices and then two, each with and without the secrets.
-    expect(pasts('1-3')).toHaveLength(12);
-    expect(pasts('2-1').every((p) => p.size === 0)).toBe(true);
+    const asks = (id: StageId, ...needs: string[]): Stage => ({ ...tiny, id, intro: { view: 'a', lines: needs.map((n) => ({ who: 'khim', text: n, needs: [n] })) } });
+    expect(pasts(tiny).map((p) => [...p])).toEqual([[]]);
+    // Three choices and then two, each with and without the secrets. What a stage never asks about makes no difference to it.
+    expect(pasts(asks('1-3', '1-1:kids', '1-2:go', '1-1:secret'))).toHaveLength(12);
+    expect(pasts(asks('1-3', '1-1:kids'))).toHaveLength(3);
+    // Another chapter may not have been played yet, unless it is the first one.
+    expect(pasts(asks('4-1', '2-1:open'))).toHaveLength(3);
+    expect(pasts(asks('4-1', '1-4:wait'))).toHaveLength(2);
+    // Ten years later everything has happened, and the hour had one of five ends.
+    expect(pasts(asks('6-1', '2-1:open', 'end:rain'))).toHaveLength(10);
   });
   it('is not fooled by facts that nobody gives, or a goal that one past cannot reach', () => {
     const second: Stage = { ...tiny, id: '1-2', options: ['stop', 'go'].map((id) => ({ ...tiny.options[0]!, id })) };

@@ -3,7 +3,7 @@ import { FLASH_AT } from '../engine/clock';
 type Child = Node | string | null | undefined | false;
 
 /** Names the Thai dictionary of a browser does not know. Without help they are cut in two at the end of a line. */
-const NAMES = /ฮาร์เบอร์|แมริแลนด์|เอเลียส|ฮารุกิ|โอเลี้ยง/g;
+const NAMES = /ฮาร์เบอร์|แมริแลนด์|เอเลียส|ฮารุกิ|โอเลี้ยง|โคฮารุ|ฮานะ|มิโอะ|คุโด|ไรเดอร์|วอร์ด|โรซา|ธีโอ|มาร์ตา|โยนาส|ลีนา|อูร์ส|อันนา|อันยา|มาเตโอ|ตะเกียง|ไอเซนทาล|ทุกคน/g;
 export const whole = (text: string) => text.replace(NAMES, (name) => name.match(/[\s\S][\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]*/g)!.join('\u2060'));
 
 export function h<K extends keyof HTMLElementTagNameMap>(
@@ -43,7 +43,7 @@ export const quiet = (ms = 450) => new Promise<void>((done) => {
 /** A full address: a relative one inside a CSS variable would be read from the style sheet's folder, not from the page's. */
 export const art = (name: string) => new URL(`${import.meta.env.BASE_URL}art/${name}.webp`, document.baseURI).href;
 
-const ICONS = {
+export const ICONS = {
   key: '<circle cx="8" cy="15.5" r="4.2"/><path d="m11 12.5 8-8M15.5 8l3 3M18 5.5l2.2 2.2"/>',
   cable: '<path d="M3 5.5h4M5 3.5v4M5 7.5v3.2a3.3 3.3 0 0 0 6.6 0V9a3.4 3.4 0 0 1 6.8 0v5.5M16.4 14.5h4l-.5 5h-3z"/>',
   battery: '<rect x="3" y="8" width="18" height="11" rx="1.5"/><path d="M6.5 8V5.5h3V8M14.5 8V5.5h3V8M6.5 13.5h3M14.5 13.5h3M16 12v3"/>',
@@ -67,6 +67,26 @@ const ICONS = {
   plate: '<rect x="3.500" y="5" width="17" height="13" rx="1.500"/><path d="M7 9.500h10M7 13.500h6"/>',
   gauge: '<path d="M8 3v18M8 5h4M8 9h3M8 13h4M8 17h3M15 13c1.200-1 2.300-1 3.500 0s2 1 3 .3M15 17c1.200-1 2.300-1 3.500 0s2 1 3 .3"/>',
   phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10.500 18h3M10 7.500h4M10 10.500h4"/>',
+  book: '<path d="M12 6.500C9.500 5 7 4.500 4 4.800V18c3-.3 5.500.2 8 1.700 2.500-1.500 5-2 8-1.700V4.800c-3-.3-5.500.2-8 1.700zM12 6.500v13.200"/>',
+  people: '<circle cx="8" cy="8" r="3"/><circle cx="16.500" cy="9" r="2.500"/><path d="M2.500 19c0-4 2.400-6 5.500-6s5.500 2 5.500 6M15 13.500c3.500-.5 6.500 1.500 6.500 5.500"/>',
+  person: '<circle cx="12" cy="7.500" r="3.500"/><path d="M5 20c0-5 3-7.500 7-7.500s7 2.500 7 7.500"/>',
+  stairs: '<path d="M3 20h4v-4h4v-4h4V8h4V4h2"/>',
+  rail: '<path d="M8 3 5 21M16 3l3 18M7 8h10M6.300 13h11.400M5.500 18h13"/>',
+  drop: '<path d="M12 3.500c3.500 4.500 5.500 7.500 5.500 10.500a5.500 5.500 0 0 1-11 0c0-3 2-6 5.500-10.500z"/>',
+  door: '<path d="M6 21V3.500h12V21M3 21h18M14.500 12v1.500"/>',
+  lamp: '<path d="M8 9h8l1.500 9h-11zM9.500 9V6a2.500 2.500 0 0 1 5 0v3M5.500 21h13M12 12.500v2.500"/>',
+  pen: '<path d="m4 20 1-4.500L16 4.500l3.500 3.500-11 11zM13.500 7l3.500 3.500"/>',
+  mail: '<rect x="3" y="5.500" width="18" height="13" rx="1.500"/><path d="m3.500 7 8.500 6.500L20.500 7"/>',
+  clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',
+  tool: '<path d="M14.500 6.500a4.500 4.500 0 0 1 5.500-3l-2.700 2.700.5 2 2 .5L22 6.500a4.500 4.500 0 0 1-6 5L7.500 20a2 2 0 0 1-3-3L13 8.500z"/>',
+  wind: '<path d="M3 9h11a2.700 2.700 0 1 0-2.500-3.700M3 13h15a2.700 2.700 0 1 1-2.500 3.700M3 17h7"/>',
+  ear: '<path d="M7 10a5 5 0 0 1 10 0c0 3.500-3.500 4.500-3.500 7.500a3 3 0 0 1-5.500 1.500M9.800 10a2.200 2.200 0 0 1 4.400 0c0 1.700-2 2-2 3.700"/>',
+  eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>',
+  ring: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="5.500"/>',
+  seat: '<path d="M7 3.500 8.500 13H17l1.500 7M8.500 13 7 20M9 16.500h8"/>',
+  hand: '<path d="M7 12V6.500a1.400 1.400 0 0 1 2.800 0V11m0-5.500a1.400 1.400 0 0 1 2.800 0V11m0-4.500a1.400 1.400 0 0 1 2.800 0V12m0-3.500a1.400 1.400 0 0 1 2.800 0V15c0 3.500-2.200 6-5.700 6-3 0-4.300-1.500-6-4.500L4.300 13a1.500 1.500 0 0 1 2.700-1"/>',
+  photo: '<path d="M3 5h8l-1.500 4.500 3 3L11 19H3zM13.500 5H21v14h-7.500l1.200-5.500-3-3z"/>',
+  star: '<path d="m12 3.500 2.600 5.600 6.100.700-4.500 4.100 1.200 6L12 16.900 6.600 19.900l1.200-6L3.300 9.800l6.100-.700z"/>',
   gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
 } as const;
 export type Icon = keyof typeof ICONS;

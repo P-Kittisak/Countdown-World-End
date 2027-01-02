@@ -1,0 +1,106 @@
+{
+ "master": "output/haruki/haruki-1001.png",
+ "crop": [
+  194,
+  20,
+  512
+ ],
+ "face": [
+  [
+   382,
+   222
+  ],
+  [
+   392,
+   205
+  ],
+  [
+   430,
+   199
+  ],
+  [
+   452,
+   204
+  ],
+  [
+   480,
+   199
+  ],
+  [
+   520,
+   205
+  ],
+  [
+   538,
+   226
+  ],
+  [
+   539,
+   260
+  ],
+  [
+   535,
+   300
+  ],
+  [
+   520,
+   335
+  ],
+  [
+   500,
+   352
+  ],
+  [
+   470,
+   373
+  ],
+  [
+   448,
+   380
+  ],
+  [
+   422,
+   362
+  ],
+  [
+   396,
+   336
+  ],
+  [
+   383,
+   302
+  ],
+  [
+   381,
+   262
+  ]
+ ],
+ "feather": 3,
+ "seed": 51,
+ "takes": 2,
+ "denoise": 0.55,
+ "character": "masterpiece, best quality, newest, safe, solo, close-up portrait, original character, 1man, adult 31-year-old Japanese man with neatly parted short black hair and a loose strand over his forehead, slim tired face, dark grey eyes, dark navy uniform jacket, white shirt and teal necktie. Very thin delicate lineart, soft cel shading with gentle gradients, television anime key visual quality, plain light grey background.",
+ "negative": "worst quality, low quality, blurry, artist name, text, watermark, nsfw, 3d, realistic, thick lips, lipstick, sweatdrop, tears, red mark, large nose shadow, forehead mark, hands, steam, emphasis lines, girl, child, beard, half-closed eyes, sleepy, drooping eyelids, smug, bored",
+ "expressions": {
+  "serious": {
+   "prompt": "Serious and determined, eyes fully open and focused, eyebrows lowered and drawn together, steady strong gaze at viewer, firm closed mouth.",
+   "avoid": "smile, blush, scared, angry shouting",
+   "denoise": 0.6
+  },
+  "worried": {
+   "prompt": "Worried and anxious, eyes wide open, inner eyebrows clearly raised and drawn together, small open mouth with downturned corners.",
+   "avoid": "smile, crying, angry",
+   "denoise": 0.62
+  },
+  "smile": {
+   "prompt": "Gentle warm closed-mouth smile, corners of the mouth clearly turned up, eyes open and bright looking at viewer, relaxed eyebrows, soft light blush.",
+   "avoid": "sad, frown, open mouth, smug",
+   "denoise": 0.6
+  },
+  "surprised": {
+   "prompt": "Very surprised, eyes wide open and round with small pupils, white visible all around the iris, eyebrows raised very high, small round open mouth.",
+   "avoid": "smile, screaming, sad",
+   "denoise": 0.68
+  }
+ }
+}

@@ -4,6 +4,7 @@ import { isOpen, needed, type Progress } from '../engine/progress';
 import type { Option, StageId } from '../engine/types';
 import { CHAPTERS, STAGES, type Chapter } from '../story';
 import { DECISIONS } from '../story/outcome';
+import { bookDialog } from './book';
 import { settingsDialog } from './dialogs';
 import { art, h, icon, jasmine, quiet, svg, wait } from './dom';
 import { miniStars } from './recap';
@@ -32,10 +33,12 @@ export function timelineScreen(root: HTMLElement, hooks: TimelineHooks): () => v
   let gone = false;
 
   const node = (chapter: Chapter, s: Chapter['stages'][number]) => {
+    // Two stages a few minutes apart would lie on top of each other: they stand side by side.
+    const near = chapter.n < 6 && chapter.stages.some((o) => o !== s && Math.abs(o.tMinus - s.tMinus) <= 8 * 60);
     const result = progress.stages[s.id];
     const state = open(s.id) ? '' : STAGES[s.id] ? ' เล่นด่านก่อนหน้าก่อน' : ' ยังไม่เปิด';
     const b = h('button', {
-      className: `node${open(s.id) ? ' open' : ''}${STAGES[s.id] ? ' built' : ''}${result ? ' done' : ''}${s.id === next ? ' next' : ''}`, type: 'button', data: { stage: s.id },
+      className: `node${open(s.id) ? ' open' : ''}${STAGES[s.id] ? ' built' : ''}${result ? ' done' : ''}${s.id === next ? ' next' : ''}${near ? ' near' : ''}`, type: 'button', data: { stage: s.id },
       ariaLabel: `${chapter.place} ด่าน ${s.id[2]} ${s.title}${state}`, vars: { '--t': chapter.n === 6 ? 0 : 1 - s.tMinus / 3600 },
     }, result ? jasmine() : null);
     b.onclick = () => { sound.play('tap'); select(s.id); };
@@ -52,7 +55,11 @@ export function timelineScreen(root: HTMLElement, hooks: TimelineHooks): () => v
     return h('section', { className: 'column', data: { chapter: String(c.n) }, vars: { '--sky': `url("${art(`skies/${c.sky}`)}")` } }, head, h('div', { className: 'track' }, ...c.stages.map((s) => node(c, s))));
   };
 
+  /** With a whole game on the page there are forty lines. Only those of the chosen stage stand out then. */
+  let chosen: StageId = '1-1';
   const select = (id: StageId) => {
+    chosen = id;
+    mark();
     const c = chapterOf(id);
     const s = c.stages.find((x) => x.id === id)!;
     const result = progress.stages[id];
@@ -70,10 +77,18 @@ export function timelineScreen(root: HTMLElement, hooks: TimelineHooks): () => v
       play);
   };
 
+  const mark = () => {
+    const all = lines.querySelectorAll<SVGPathElement>('.link');
+    lines.classList.toggle('many', all.length > 8);
+    all.forEach((l) => l.classList.toggle('mine', l.dataset.from === chosen || l.dataset.to === chosen));
+  };
+
   const back = h('button', { className: 'round', type: 'button', ariaLabel: 'กลับหน้าแรก' }, icon('left'));
   back.onclick = hooks.home;
   const gear = h('button', { className: 'round', type: 'button', ariaLabel: 'ตั้งค่า' }, icon('gear'));
   gear.onclick = () => settingsDialog({ reset: hooks.reset });
+  const book = h('button', { className: 'round', type: 'button', ariaLabel: 'สมุดบันทึก' }, icon('book'));
+  book.onclick = () => bookDialog(progress);
 
   const after = CHAPTERS[5]!;
   const field = h('div', { className: 'field' },
@@ -81,7 +96,7 @@ export function timelineScreen(root: HTMLElement, hooks: TimelineHooks): () => v
     h('div', { className: 'zero' }, h('b', { className: 'digits', textContent: '00:00' }), h('span', { textContent: 'มะลิถึงโลก' })),
     h('section', { className: 'after', data: { chapter: '6' }, vars: { '--sky': `url("${art(`skies/${after.sky}`)}")` } }, h('span', { textContent: after.place }), h('div', { className: 'after-track' }, ...after.stages.map((s) => node(after, s)))),
     lines);
-  root.append(h('main', { className: 'timeline' }, h('header', {}, back, h('h1', { textContent: 'ห้าที่ หนึ่งชั่วโมง' }), gear), field, detail));
+  root.append(h('main', { className: 'timeline' }, h('header', {}, back, h('h1', { textContent: 'ห้าที่ หนึ่งชั่วโมง' }), h('span', {}, book, gear)), field, detail));
 
   // ---------- lines from one stage to another
 
@@ -108,8 +123,9 @@ export function timelineScreen(root: HTMLElement, hooks: TimelineHooks): () => v
       }
       const d = `M${ax} ${ay}C${bend} ${bx} ${by}`;
       const fresh = state === 'fresh';
-      return `<path d="${d}" pathLength="1" class="link${fresh ? ' fresh' : ''}"/>${fresh ? `<circle r="5" class="traveller"><animateMotion dur="2.2s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".4 0 .2 1" path="${d}"/></circle>` : ''}`;
+      return `<path d="${d}" pathLength="1" data-from="${from}" data-to="${ripple.to}" class="link${fresh ? ' fresh' : ''}"/>${fresh ? `<circle r="5" class="traveller"><animateMotion dur="2.2s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".4 0 .2 1" path="${d}"/></circle>` : ''}`;
     }).join('');
+    mark();
   };
   const watch = new ResizeObserver(draw);
   watch.observe(field);

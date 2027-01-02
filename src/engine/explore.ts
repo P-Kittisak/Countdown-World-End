@@ -20,7 +20,7 @@ export function look(stage: Stage, facts: Facts, talked: Facts, id: string): Ans
   return {
     lines: linesFor(found.lines, facts),
     gives: (found.gives ?? []).filter((f) => !facts.has(f)),
-    cost: spot.person && !talked.has(id) ? TALK_COST : 0,
+    cost: spot.person && !stage.calm && !talked.has(id) ? TALK_COST : 0,
     opens: !!found.opens,
   };
 }
@@ -34,5 +34,8 @@ export const secondsFor = (stage: Stage, facts: Facts) =>
   (stage.extra ?? []).filter((e) => fits(facts, e)).reduce((n, e) => n + e.seconds, stage.seconds);
 
 export const goalsDone = (stage: Stage, facts: Facts) => stage.goals.every((g) => facts.has(g.fact));
+/** True when every open spot that is there now has been touched. Glints do not count, they are a star of their own. */
+export const sawAll = (stage: Stage, facts: Facts, seen: Facts) =>
+  stage.spots.every((s) => s.hidden || !fits(facts, s.when) || seen.has(s.id));
 export const secretFound = (stage: Stage, facts: Facts) => stage.secret.needs.every((f) => facts.has(f));
 export const hintFor = (stage: Stage, facts: Facts) => stage.hints.find((h) => fits(facts, h))?.text ?? '';

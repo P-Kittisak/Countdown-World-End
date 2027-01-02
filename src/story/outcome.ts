@@ -30,6 +30,12 @@ export const DECISIONS: Partial<Record<StageId, Record<string, Weight>>> = {
   '5-3': { heat: { name: 'ตัดความร้อนของตัวเอง', aim: 1 }, spare: { name: 'ตัดเสาสำรอง' } },
   '5-4': { stay: { name: 'อยู่นำทาง', aim: 2 }, home: { name: 'กลับบ้าน' } },
   '5-5': { father: { name: 'พูดกับพ่อ' }, world: { name: 'พูดกับทุกคน' }, none: { name: 'ไม่พูดอะไร' } },
+  // Ten years later nothing is left to choose but one letter.
+  '6-1': { found: { name: 'พบป้ายทะเบียน' } },
+  '6-2': { found: { name: 'ฟังเสียงที่ฝากไว้' } },
+  '6-3': { found: { name: 'อ่านจดหมาย' } },
+  '6-4': { found: { name: 'เคาะประตู' } },
+  '6-5': { open: { name: 'เปิดอ่าน' }, keep: { name: 'วางไว้ก่อน' } },
 };
 
 export const ENDINGS = {
@@ -40,6 +46,12 @@ export const ENDINGS = {
   silence: 'ไม่มีใครรับสาย',
 } as const;
 export type EndingId = keyof typeof ENDINGS;
+
+/** What an ending means for the years after it, as facts. many: whoever was met in the hour is still around. dark: the sky was covered for years. */
+export const WORLD: Record<EndingId, string[]> = {
+  noon: ['end:noon', 'end:many'], rain: ['end:rain', 'end:many'], lights: ['end:lights', 'end:few'],
+  mountain: ['end:mountain', 'end:many', 'end:dark'], silence: ['end:silence', 'end:few', 'end:dark'],
+};
 
 export function totals(choices: Choices): { aim: number; people: number } {
   let aim = 0;

@@ -1,35 +1,17 @@
-// What every picture in the game is asked to be. One look, one list, so nothing drifts.
-// The too-bright star is never painted here: the game draws it, so it sits and grows the same way in every scene.
+// What every picture in the game is asked to be. Chapter 1 and the front page are here, the other chapters in world/.
+import { column, event, NO_ANIMAL as NO, NO_BODY, NO_PEOPLE, PAINTED, person, scene } from './look.mjs';
+import { AFTER } from './world/after.mjs';
+import { ALPS } from './world/alps.mjs';
+import { MARYLAND } from './world/maryland.mjs';
+import { ORBIT } from './world/orbit.mjs';
+import { TOKYO } from './world/tokyo.mjs';
 
-const LOOK = 'Very thin delicate lineart, soft cel shading with gentle gradients, glossy hair highlights, large detailed expressive anime eyes, television anime key visual quality';
-const PAINTED = 'Cinematic anime film background art, painterly gouache brushwork, soft edges without outlines, rich atmospheric light, glowing haze, fine detail, clear perspective';
 const DUSK = 'The sky fades from deep orange at the horizon through rose to indigo above, clear empty sky, long soft shadows, warm rim light';
 
 /** The same evening, later and later. */
 const LATE = 'Late dusk: a thin band of dark red glows at the horizon under violet and deep indigo, clear empty sky';
 const BLUE = 'Blue hour: deep blue and violet sky with a last thin red glow at the horizon, clear empty sky, quiet reflections';
 const NIGHT = 'Night: deep indigo sky, clear and empty, only very few small lights in the dark city';
-
-const NO = 'worst quality, low quality, blurry, jpeg artifacts, artist name, signature, watermark, text, letters, numbers, logo, signboard text, 3d render, photo, realistic';
-const NO_BODY = `${NO}, white outline, sticker, extra fingers, missing fingers, fused fingers, bad hands, extra arms, extra legs, thick outline, bold lineart, western cartoon, comic style, flat color, nsfw, sensitive, cleavage, bare midriff, short skirt, tight clothes, cropped head`;
-const NO_PEOPLE = `${NO}, thick outline, bold lineart, comic style, flat color, western cartoon, people, person, 1girl, 1boy, crowd, animal, moon, sun disc, fireworks, distorted perspective`;
-
-const scene = (text, extra = {}) => ({
-  width: 1344, height: 768, negative: NO_PEOPLE,
-  positive: `masterpiece, best quality, newest, highres, safe, scenery, no humans, background. ${text} ${PAINTED}, no people.`, ...extra,
-});
-const person = (text, extra = {}) => ({
-  width: 896, height: 1344, negative: NO_BODY,
-  positive: `masterpiece, best quality, newest, highres, safe, original character. ${text} Front view, space above the head. ${LOOK}. Plain flat light grey background, simple background.`, ...extra,
-});
-const event = (text, extra = {}) => ({
-  width: 1344, height: 768, negative: NO_BODY,
-  positive: `masterpiece, best quality, newest, highres, safe, original character, detailed background, event illustration. ${text} Cinematic composition, ${LOOK}, painted scenic background.`, ...extra,
-});
-const column = (text, extra = {}) => ({
-  width: 704, height: 1408, negative: NO_PEOPLE,
-  positive: `masterpiece, best quality, newest, highres, safe, scenery, no humans, background, tall vertical composition. ${text} ${PAINTED}, no people.`, ...extra,
-});
 
 export const KHIM = 'an adult 25-year-old Thai woman with a soft youthful feminine face, light tan skin, dark brown hair with choppy bangs and a messy low side ponytail tied with an orange band resting on her shoulder, large bright amber eyes with detailed irises, wearing a navy blue rescue volunteer jacket with orange reflective stripes and rolled-up sleeves over a white t-shirt, black fingerless gloves, a small two-way radio clipped to her chest, a small white jasmine garland around her left wrist and loose dark cargo pants';
 
@@ -125,6 +107,8 @@ export const PROMPTS = {
   'col-orbit': column('View from a space station in low orbit: a white station module with solar panels at the bottom, below it the curved blue rim of the Earth with thin glowing atmosphere, huge black space above with very small faint stars. Clean, silent, cold light.',
     { negative: `${NO_PEOPLE}, spaceship battle, planet with rings` }),
   'col-after': scene('A wide empty landscape many years after a disaster: an overgrown canal city half reclaimed by green plants and water, white jasmine flowers growing everywhere over rooftops and power poles, a clear pale morning sky, soft hopeful light, silence.'),
+
+  ...TOKYO, ...MARYLAND, ...ALPS, ...ORBIT, ...AFTER,
 };
 
 /** The chosen pictures, redrawn half again as large so they stay sharp on big screens. Little may change. */
@@ -138,3 +122,4 @@ export const CHOSEN = { yard: 2002, radio: 2001, pier: 2003, title: 1002, 'title
   'cg-stop': 'output/paint/stop-khim-4.png', 'cg-go': 'output/paint/go-pickup-final.png', 'cg-send': 'output/paint/send-chin-final.png', 'cg-light': 1002, 'cg-wait': 1003, 'cg-shut': 1003, 'cg-chat': 'output/paint/chat-vest-final.png', 'cg-all': 1001, 'cg-quiet': 'output/paint/quiet-sky-final.png',
 };
 for (const [name, pick] of Object.entries(CHOSEN)) PROMPTS[`${name}-hd`] = larger(name, pick);
+// Chapters 2 to 6 are not redrawn: their seeds are in chosen.json, and build.py enlarges them. A redraw turned jasmine into other flowers.

@@ -48,6 +48,24 @@ export const SFX = {
   // the phones
   cell: (c, o, t) => tone(c, o, t, { freq: 740, to: 880, type: 'triangle', gain: 0.09, length: 0.09 }),
 
+  // the puzzles of the other four, and of the years after
+  flip: (c, o, t) => { puff(c, o, t, { freq: 1500, q: 3, gain: 0.34, length: 0.04 }); tone(c, o, t + 0.01, { freq: 420, to: 330, type: 'triangle', gain: 0.07, length: 0.07 }); },
+  pipe: (c, o, t) => { [392, 611].forEach((f, i) => tone(c, o, t, { freq: f, gain: 0.07 - i * 0.02, length: 0.3 })); puff(c, o, t, { filter: 'lowpass', freq: 600, gain: 0.32, length: 0.08 }); },
+  lever: (c, o, t) => { puff(c, o, t, { freq: 700, q: 2, gain: 0.34, length: 0.06 }); tone(c, o, t + 0.09, { freq: 168, to: 120, type: 'triangle', gain: 0.17, length: 0.16 }); puff(c, o, t + 0.1, { filter: 'lowpass', freq: 420, gain: 0.45, length: 0.1 }); },
+  power: (c, o, t) => { tone(c, o, t, { freq: 58, to: 117, type: 'sawtooth', gain: 0.07, attack: 0.25, length: 1.1 }); [74, 81].forEach((m, i) => tone(c, o, t + 0.25 + i * 0.12, { freq: hz(m), gain: 0.06, length: 0.7 })); },
+  wind: (c, o, t) => puff(c, o, t, { filter: 'bandpass', freq: 260, to: 720, q: 0.6, gain: 0.5, attack: 0.5, length: 1.7 }),
+  door: (c, o, t) => { puff(c, o, t, { freq: 1900, to: 700, q: 0.7, gain: 0.22, attack: 0.1, length: 0.55 }); puff(c, o, t + 0.5, { filter: 'lowpass', freq: 300, gain: 0.6, length: 0.16 }); tone(c, o, t + 0.5, { freq: 96, to: 62, gain: 0.16, length: 0.2 }); },
+  train: (c, o, t) => { tone(c, o, t, { freq: 70, to: 210, type: 'sawtooth', gain: 0.05, attack: 0.3, length: 1.5 }); [0.1, 0.34, 0.8, 1.02].forEach((d) => puff(c, o, t + d, { filter: 'lowpass', freq: 340, gain: 0.42, length: 0.09 })); },
+  feet: (c, o, t) => [0, 0.13, 0.24, 0.38].forEach((d) => puff(c, o, t + d, { filter: 'lowpass', freq: rand(300, 520), gain: 0.34, length: 0.07 })),
+  keys: (c, o, t) => [0, 0.05, 0.11].forEach((d, i) => tone(c, o, t + d, { freq: 2600 + i * 410, gain: 0.03, length: 0.12 })),
+  gearwheel: (c, o, t) => { for (let i = 0; i < 11; i++) puff(c, o, t + i * 0.1, { freq: 620 + (i % 3) * 180, q: 4, gain: 0.3, length: 0.045 }); tone(c, o, t, { freq: 54, to: 74, type: 'sawtooth', gain: 0.07, attack: 0.15, length: 1.2 }); },
+  crate: (c, o, t) => { puff(c, o, t, { filter: 'lowpass', freq: 520, gain: 0.55, length: 0.1 }); tone(c, o, t, { freq: 150, to: 98, type: 'triangle', gain: 0.15, length: 0.14 }); },
+  /** A hammer on a pipe, on the far side of a mountain. */
+  knock: (c, o, t) => { [286, 742, 1190].forEach((f, i) => tone(c, o, t, { freq: f, gain: 0.1 - i * 0.03, length: 0.34 - i * 0.08 })); puff(c, o, t, { filter: 'lowpass', freq: 900, gain: 0.4, length: 0.04 }); },
+  bolt: (c, o, t) => { puff(c, o, t, { freq: 980, q: 5, gain: 0.3, length: 0.05 }); tone(c, o, t + 0.06, { freq: 132, to: 88, gain: 0.2, length: 0.2 }); puff(c, o, t + 0.07, { filter: 'lowpass', freq: 360, gain: 0.5, length: 0.11 }); },
+  hiss: (c, o, t) => puff(c, o, t, { filter: 'highpass', freq: 2600, gain: 0.17, attack: 0.03, length: 0.8 }),
+  lock: (c, o, t) => { [69, 76, 81].forEach((m, i) => tone(c, o, t + i * 0.06, { freq: hz(m), type: 'triangle', gain: 0.09, length: 0.35 })); tone(c, o, t, { freq: 110, to: 70, gain: 0.18, length: 0.25 }); },
+
   // the hour
   /** The whole sky goes white and there is no thunder: only the air itself, far too low. */
   flash: (c, o, t) => { tone(c, o, t, { freq: 52, to: 34, gain: 0.15, attack: 0.5, length: 4.2 }); tone(c, o, t + 0.1, { freq: 5200, to: 3900, gain: 0.006, attack: 0.9, length: 3.6 }); },

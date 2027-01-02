@@ -1,0 +1,106 @@
+{
+ "master": "output/june/june-1001.png",
+ "crop": [
+  194,
+  20,
+  512
+ ],
+ "face": [
+  [
+   340,
+   250
+  ],
+  [
+   362,
+   232
+  ],
+  [
+   400,
+   221
+  ],
+  [
+   445,
+   228
+  ],
+  [
+   490,
+   221
+  ],
+  [
+   535,
+   226
+  ],
+  [
+   560,
+   250
+  ],
+  [
+   563,
+   290
+  ],
+  [
+   553,
+   335
+  ],
+  [
+   535,
+   362
+  ],
+  [
+   510,
+   392
+  ],
+  [
+   475,
+   412
+  ],
+  [
+   448,
+   420
+  ],
+  [
+   420,
+   410
+  ],
+  [
+   385,
+   386
+  ],
+  [
+   362,
+   360
+  ],
+  [
+   345,
+   320
+  ],
+  [
+   338,
+   285
+  ]
+ ],
+ "feather": 3,
+ "seed": 21,
+ "takes": 2,
+ "denoise": 0.55,
+ "character": "masterpiece, best quality, newest, safe, solo, close-up portrait, original character, 1woman, adult 38-year-old woman with warm brown skin, curly dark brown hair in a loose bun, freckles, hazel eyes, thin round gold glasses, mustard yellow cardigan over a dark blue shirt. Very thin delicate lineart, soft cel shading with gentle gradients, television anime key visual quality, plain light grey background.",
+ "negative": "worst quality, low quality, blurry, artist name, text, watermark, nsfw, 3d, realistic, thick lips, lipstick, sweatdrop, tears, red mark, large nose shadow, forehead mark, hands, steam, emphasis lines, pale skin, child, no glasses, broken glasses",
+ "expressions": {
+  "serious": {
+   "prompt": "Serious, determined and focused, eyebrows lowered and slightly drawn together, steady strong gaze at viewer, firm closed mouth.",
+   "avoid": "smile, blush, scared, angry shouting"
+  },
+  "worried": {
+   "prompt": "Worried and uneasy, inner eyebrows raised, eyes looking down to the side, small slightly open mouth with downturned corners.",
+   "avoid": "smile, crying, angry"
+  },
+  "smile": {
+   "prompt": "Warm relieved closed-mouth smile, corners of the mouth clearly turned up, relaxed eyebrows, soft light blush, eyes open looking at viewer.",
+   "avoid": "sad, frown, open mouth, smug"
+  },
+  "surprised": {
+   "prompt": "Surprised, eyes wide open with small pupils, eyebrows raised high, small round open mouth.",
+   "avoid": "smile, screaming, sad"
+  }
+ }
+}

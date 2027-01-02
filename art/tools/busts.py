@@ -10,7 +10,11 @@ BOX = 300
 cast = re.findall(r"(\w+): \{ name: '([^']+)'(?:, art: '([\w-]+)')?.*?bust: \[(\d+), (-?\d+), (-?\d+)\]", (ROOT / "src/story/cast.ts").read_text(encoding="utf8"))
 sheet = Image.new("RGB", (6 * (BOX + 10), -(-len(cast) // 6) * (BOX + 30)), "white")
 for n, (who, _, art, width, x, y) in enumerate(cast):
-    im = Image.open(ROOT / "public/art/people" / f"{art or 'khim-neutral'}.webp").convert("RGBA")
+    file = ROOT / "public/art/people" / f"{art or who + '-neutral'}.webp"
+    if not file.exists():
+        print("waiting for", file.name)
+        continue
+    im = Image.open(file).convert("RGBA")
     w = BOX * int(width) / 100
     im = im.resize((round(w), round(im.height * w / im.width)), Image.LANCZOS)
     tile = Image.new("RGB", (BOX, BOX), (75, 58, 92))

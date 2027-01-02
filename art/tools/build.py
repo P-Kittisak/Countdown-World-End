@@ -3,12 +3,13 @@
 Usage: python art/tools/build.py [people] [scenes] [events] [skies] [title] [any picture by name, such as cross or dean]     (no names = everything that exists)
 Which drawing is used for what is listed here, so the game's pictures can always be rebuilt.
 """
+import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 from scipy import ndimage as nd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -38,11 +39,49 @@ PEOPLE = {
     "monk": {"file": "paint/monk-brows-final.png", "shadows": []},
     "one": {"file": "one/one-1011.png", "shadows": []},
     "chat": {"file": "chat/chat-1001.png"},
+    # the other chapters
+    "ton": {"file": "ton/ton-1001.png", "shadows": [(486, 1236)]},
+    "kudo": {"file": "kudo/kudo-1001.png", "shadows": []},
+    "hana": {"file": "hana/hana-1001.png", "shadows": []},
+    "mio": {"file": "mio/mio-1002.png", "shadows": [(321, 1290)]},
+    "theo": {"file": "theo/theo-1001.png", "spots": [(446, 453, 13)], "shadows": []},
+    "ward": {"file": "ward/ward-1013.png", "shadows": []},
+    "rosa": {"file": "rosa/rosa-1013.png", "shadows": []},
+    "ryder": {"file": "ryder/ryder-1001.png", "shadows": [(473, 1242)]},
+    "marta": {"file": "marta/marta-1002.png", "pale": [(350, 90, 378, 196), (500, 80, 522, 175)], "shadows": []},
+    "jonas": {"file": "jonas/jonas-1001.png", "pale": [(340, 18, 520, 56), (500, 56, 534, 175), (340, 56, 372, 190)], "shadows": []},
+    "lina": {"file": "lina/lina-1012.png", "shadows": [(126, 1247), (306, 1238), (452, 1238), (579, 1256), (231, 1234)]},
+    "urs": {"file": "urs/urs-1001.png", "shadows": []},
+    "anya": {"file": "anya/anya-1002.png", "shadows": []},
+    "mateo": {"file": "mateo/mateo-1001.png", "shadows": []},
+    "khim35": {"file": "khim35/khim35-1011.png", "pale": [(340, 20, 385, 250), (500, 20, 545, 250)], "shadows": [(330, 1318), (450, 1315), (560, 1308)]},
+    "june48": {"file": "june48/june48-1011.png", "pale": [(300, 250, 352, 400), (470, 330, 500, 400)], "shadows": []},
+    "lina18": {"file": "lina18/lina18-1011.png", "shadows": [(330, 1318), (560, 1310), (446, 1300)]},
+    "ton34": {"file": "ton34/ton34-1011.png", "shadows": []},
 }
+# The heroes of the other chapters: the drawing, and which take of each expression is used.
+HEROES = {
+    "haruki": ("haruki/haruki-1001.png", {"serious": 1, "worried": 1, "smile": 2, "surprised": 1},
+               {"pale": [(300, 0, 620, 112), (292, 112, 338, 262), (585, 112, 628, 290), (425, 1296, 462, 1344)]}),
+    "june": ("june/june-1001.png", {"serious": 1, "worried": 1, "smile": 2, "surprised": 2},
+             {"pale": [(255, 100, 336, 430), (570, 100, 645, 430), (480, 0, 548, 34), (338, 68, 372, 112), (560, 62, 602, 104), (345, 342, 384, 402), (535, 336, 574, 402), (444, 1212, 464, 1344)]}),
+    "elias": ("elias/elias-1001.png", {"serious": 1, "worried": 1, "smile": 1, "surprised": 1}, {"pale": [(662, 880, 692, 992)]}),
+    "mali5": ("mali5/mali5-1002.png", {"serious": 1, "worried": 1, "smile": 2, "surprised": 2}, {"pale": [(285, 370, 372, 432), (545, 360, 700, 432)]}),
+    "pao19": ("pao19-faces/neutral-1.png", {"serious": 1, "worried": 1, "smile": 1, "surprised": 1}, {}),
+}
+for _who, (_file, _takes, _spec) in HEROES.items():
+    PEOPLE[f"{_who}-neutral"] = {"file": _file, **_spec}
+    for _face, _take in _takes.items():
+        PEOPLE[f"{_who}-{_face}"] = {"file": f"{_who}-faces/{_face}-{_take}.png", **_spec}
 # The light a figure stands in, for every place it appears.
 LIGHTS = {
     "nam": ("dusk", "dim", "night"), "soi": ("dusk", "night"), "arthit": ("dusk",), "arthit-book": ("dim", "night"), "police": ("dusk",), "dog": ("dusk",),
     "dean": ("night",), "one": ("dim", "night"), "monk": ("blue",),
+    "ton": ("rail",), "kudo": ("rail",), "hana": ("rail",), "mio": ("rail",),
+    "theo": ("dawn",), "ward": ("dawn",), "rosa": ("dawn",), "ryder": ("dawn",),
+    "marta": ("rock",), "jonas": ("snow", "rock"), "lina": ("snow", "rock"), "urs": ("rock",),
+    "anya": ("orbit",), "mateo": ("orbit",),
+    "khim35": ("day",), "june48": ("day",), "lina18": ("day",), "ton34": ("day",),
 }
 # Two files: the second is the smaller original, used while the larger redraw is not there yet.
 SCENES = {k: (f"{k}-hd/{k}-hd-1.png", f"{k}/{k}-{seed}.png") for k, seed in {
@@ -53,6 +92,9 @@ EVENTS = {"cg-kids": ("cg-kids-hd/cg-kids-hd-1.png", "paint/kan-1.png"), "cg-eld
           "cg-stop": ("cg-stop-hd/cg-stop-hd-2.png", "paint/stop-khim-4.png"), "cg-go": ("cg-go-hd/cg-go-hd-1.png", "paint/go-pickup-final.png"), "cg-send": ("cg-send-hd/cg-send-hd-1.png", "paint/send-chin-final.png", "cg-send/cg-send-1001.png"),
           **{k: (f"{k}-hd/{k}-hd-1.png", f"{k}/{k}-{seed}.png") for k, seed in {"cg-light": 1002, "cg-wait": 1003, "cg-shut": 1003, "cg-all": 1001}.items()},
           "cg-chat": ("cg-chat-hd/cg-chat-hd-1.png", "paint/chat-vest-final.png"), "cg-quiet": ("cg-quiet-hd/cg-quiet-hd-1.png", "paint/quiet-sky-final.png")}
+# Chapters 2 to 6: chosen.json holds a seed, or the path of a drawing that was corrected afterwards. The prompts call events cg- or end-.
+for _name, _pick in json.loads((ART / "chosen.json").read_text(encoding="utf8")).items():
+    (EVENTS if _name.startswith(("cg-", "end-")) else SCENES)[_name] = (_pick.removeprefix("output/") if isinstance(_pick, str) else f"{_name}/{_name}-{_pick}.png",)
 SKIES = {k: (f"{k}/{k}-{seed}.png",) for k, seed in {"col-thai": 1002, "col-japan": 1001, "col-usa": 1002, "col-europe": 1001, "col-orbit": 1002, "col-after": 1001}.items()}
 TITLES = {"title": ("title-hd/title-hd-1.png", "title/title-1002.png"), "title-tall": ("title-tall-hd/title-tall-hd-1.png", "title-tall/title-tall-1002.png")}
 
@@ -112,6 +154,12 @@ LIGHT = {
     "dim": ((.60, .56, .70), (.36, .34, .50), (1, .74, .46), .7),       # one lamp and a violet window
     "blue": ((.58, .64, .86), (.36, .41, .62), (.55, .74, 1), .8),      # after sunset, beside the river
     "night": ((.52, .56, .76), (.66, .52, .48), (.62, .78, 1), .7),     # starlight above, candles on the ground
+    "rail": ((.72, .82, .88), (.42, .52, .64), (.80, .95, 1), .7),      # platform lamps in a deep blue night
+    "dawn": ((.76, .78, .88), (.50, .52, .66), (1, .86, .72), .7),      # an office at first light
+    "snow": ((.90, .93, .98), (.74, .79, .88), (1, 1, 1), .5),          # noon under snow clouds
+    "rock": ((.92, .78, .62), (.52, .44, .44), (1, .80, .50), .8),      # cage lamps in a mountain
+    "orbit": ((.86, .91, .98), (.66, .74, .88), (.75, .90, 1), .6),     # white panels, and the Earth below
+    "day": ((.97, .97, .95), (.80, .84, .80), (1, .98, .88), .5),       # a mild morning among leaves
 }
 
 
@@ -158,6 +206,9 @@ def picture(job):
         print("waiting for", table[name][0], flush=True)
         return
     im = Image.open(OUT / file).convert("RGB")
+    if group in ("scenes", "events") and im.width == 1344:
+        # As large as the pictures of chapter 1, with the edges kept crisp.
+        im = im.resize((2016, 1152), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.7, 55, 2))
     save(TOUCH[name](im) if name in TOUCH else im, PUBLIC / folder / f"{name}.webp", quality)
 
 

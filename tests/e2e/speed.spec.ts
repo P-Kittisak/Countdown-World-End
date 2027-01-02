@@ -1,5 +1,7 @@
 import { test, type Page } from '@playwright/test';
-import { enter, lever, listen, open, reach } from './play';
+import { enter, lever, listen, open, reach, before, find, start, visit } from './play';
+import { STAGES } from '../../src/story';
+import type { StageId } from '../../src/engine/types';
 
 // Not a check: prints how hard the game works on a phone six times slower than this computer.
 // Run it alone, on a built copy: SPEED=1 BASE=http://127.0.0.1:4110 npx playwright test speed --project=phone --workers=1
@@ -78,3 +80,16 @@ test('the last stage', async ({ page }) => {
   await measure(page, '1-5 roof with people');
   await listen(page);
 });
+
+// Whatever moves by itself in the later chapters: rings closing in, a voice in the noise, a probe that answers late, a turning rock, a sky of stars.
+for (const id of ['5-2', '5-4', '5-5', '6-1', '6-5'] as StageId[]) {
+  test(`chapter ${id[0]}, stage ${id}`, async ({ page }) => {
+    const stage = STAGES[id]!;
+    await visit(page, id, before(id), { timer: 'off' });
+    await start(page);
+    await measure(page, `${id} place`);
+    await find(page, stage, before(id), false);
+    await page.locator('.puzzle').waitFor();
+    await measure(page, `${id} puzzle ${stage.puzzle.id}`);
+  });
+}

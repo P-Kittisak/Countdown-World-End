@@ -5,8 +5,10 @@ import { look, secondsFor, secretFound, spotsIn } from '../src/engine/explore';
 import type { Stage, StageId } from '../src/engine/types';
 import { pasts, validateStage } from '../src/engine/validate';
 import { CHAPTERS, STAGES } from '../src/story';
-import { CAST } from '../src/story/cast';
+import { CAST, FACES, heroOf } from '../src/story/cast';
+import { LAST } from '../src/story/endings';
 import { DECISIONS } from '../src/story/outcome';
+import { ICONS } from '../src/ui/dom';
 
 const art = (path: string) => existsSync(`public/art/${path}.webp`);
 const planned = new Set(CHAPTERS.flatMap((c) => c.stages.map((s) => s.id)));
@@ -23,10 +25,11 @@ describe.each(Object.entries(STAGES) as [StageId, Stage][])('stage %s', (id, sta
       ...stage.views.flatMap((v) => [`scenes/${v.picture}`, ...(v.props ?? []).map((p) => `people/${p.art}`)]),
       ...stage.options.flatMap((o) => [`events/${o.picture}`, ...(typeof o.art === 'string' ? [o.art] : o.art.map((a) => a.art)).map((a) => `people/${a}`)]),
       ...Object.values(stage.cast ?? {}).map((a) => `people/${a}`),
-      ...['neutral', 'serious', 'worried', 'smile', 'surprised'].map((f) => `people/khim-${f}`),
+      ...FACES.map((f) => `people/${heroOf(id)}-${f}`),
     ].filter((p) => !art(p));
     expect(missing).toEqual([]);
     expect([...stage.views.map((v) => v.id), ...stage.options.map((o) => o.ambience)].filter((v) => !AMBIENCE[v])).toEqual([]);
+    expect(stage.goals.filter((g) => !(g.icon in ICONS)).map((g) => g.icon)).toEqual([]);
   });
   it('only sends ripples to stages that exist in the plan, and never back in time', () => {
     for (const r of stage.options.flatMap((o) => o.ripples)) {
@@ -36,11 +39,13 @@ describe.each(Object.entries(STAGES) as [StageId, Stage][])('stage %s', (id, sta
   });
   it('starts where the one before it can have ended', () => {
     const before = STAGES[`${id[0]}-${Number(id[2]) - 1}` as StageId];
-    if (before) expect(stage.tMinus).toBeLessThanOrEqual(before.tMinus - before.seconds);
-    // Chapter 1 lives in Bangkok, where the world ends at seven in the evening.
-    if (id[0] === '1') expect(stage.localStart + stage.tMinus).toBe(19 * 3600);
+    if (before && !stage.calm) expect(stage.tMinus).toBeLessThanOrEqual(before.tMinus - before.seconds);
+    // The same moment everywhere: seven in the evening in Bangkok, nine in Tokyo, seven in the morning in Maryland, one in the Alps, and noon on the station.
+    const end = [19, 21, 7, 13, 12][Number(id[0]) - 1];
+    if (end) expect((stage.localStart + stage.tMinus) / 3600).toBe(end);
+    expect(!!stage.calm).toBe(id[0] === '6');
   });
-  it.each(pasts(id).map((p) => [[...p].join(' ') || 'nothing', [...p]] as const))('lets a player find the secret and still be fast enough for the time star after %s', (_, before) => {
+  it.each(pasts(stage).map((p) => [[...p].join(' ') || 'nothing', [...p]] as const))('lets a player find the secret and still be fast enough for the time star after %s', (_, before) => {
     // Everything needed for all three stars, in one sensible round.
     const facts = new Set<string>(before);
     const talked = new Set<string>();
@@ -60,6 +65,7 @@ describe.each(Object.entries(STAGES) as [StageId, Stage][])('stage %s', (id, sta
       }
     }
     expect(secretFound(stage, facts)).toBe(true);
+    if (stage.calm) return;
     // Four seconds to find and tap each spot, and half a minute for the puzzle, is an unhurried pace.
     expect(secondsFor(stage, facts) - cost - taps * 4 - 30).toBeGreaterThanOrEqual(stage.timeStar);
   });
@@ -70,6 +76,15 @@ describe('the cast', () => {
     const drawn = Object.values(CAST).filter((p) => p.art);
     expect(drawn.filter((p) => !art(`people/${p.art}`)).map((p) => p.name)).toEqual([]);
     expect(drawn.filter((p) => !p.bust).map((p) => p.name)).toEqual([]);
+  });
+});
+
+describe('the ends of the story', () => {
+  it('has a picture for each of them, and a last word for either way with the letter', () => {
+    for (const e of Object.values(LAST)) {
+      expect([e.picture, art(`events/${e.picture}`)]).toEqual([e.picture, true]);
+      for (const way of ['open', 'keep']) expect(e.lines.filter((l) => typeof l !== 'string' && l.needs?.includes(way))).toHaveLength(1);
+    }
   });
 });
 

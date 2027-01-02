@@ -1,7 +1,12 @@
 /** Chapter and stage, such as '1-1'. */
 export type StageId = `${1 | 2 | 3 | 4 | 5 | 6}-${1 | 2 | 3 | 4 | 5}`;
 
-export type Who = 'khim' | 'radio' | 'speaker' | 'nam' | 'pao' | 'soi' | 'arthit' | 'one' | 'police' | 'dean' | 'prae' | 'monk' | 'boat' | 'mali' | 'chat' | 'note' | 'story';
+/** The one the player is, in each chapter. Each of them has five faces. */
+export type Hero = 'khim' | 'haruki' | 'june' | 'elias' | 'mali5' | 'pao19';
+export type Who = Hero | 'radio' | 'speaker' | 'nam' | 'pao' | 'soi' | 'arthit' | 'one' | 'police' | 'dean' | 'prae' | 'monk' | 'boat' | 'mali' | 'chat'
+  | 'ton' | 'kudo' | 'hana' | 'mio' | 'station' | 'wire' | 'theo' | 'ward' | 'rosa' | 'ryder' | 'harbour'
+  | 'marta' | 'jonas' | 'lina' | 'urs' | 'anna' | 'outside' | 'far' | 'anya' | 'mateo' | 'june5' | 'father'
+  | 'khim35' | 'ton34' | 'june48' | 'lina18' | 'soi10' | 'malifar' | 'note' | 'story';
 export type Face = 'neutral' | 'serious' | 'worried' | 'smile' | 'surprised';
 
 /**
@@ -13,7 +18,7 @@ export interface When { needs?: string[]; not?: string[] }
 export interface Line extends When {
   who: Who;
   text: string;
-  /** Khim's face from this line on. */
+  /** The hero's face from this line on. */
   face?: Face;
   /** The whole sky lights up while this is said. */
   flash?: true;
@@ -53,6 +58,8 @@ export interface View {
   /** Where the too-bright star stands in this picture, in percent. Left out when no sky is in sight. */
   star?: [number, number];
   props?: Prop[];
+  /** Clock faces in this picture. The game draws them, so they tell the time of the stage. off: seconds they are wrong. */
+  clocks?: { at: [number, number]; size: number; off?: number; wide?: number }[];
   /** Where a narrow screen looks first, in percent from the left. */
   start: number;
   /** Only seen in the story. There is no way there while searching. */
@@ -85,10 +92,14 @@ export interface Option {
   ripples: Ripple[];
 }
 
-export type PuzzleId = 'jumper' | 'route' | 'dish' | 'lock' | 'cells';
+export type PuzzleId = 'jumper' | 'route' | 'dish' | 'lock' | 'cells'
+  | 'crowd' | 'rails' | 'tiles' | 'steps' | 'count' | 'filter' | 'orbit' | 'match' | 'scatter' | 'reply' | 'gears' | 'pack' | 'knock' | 'rings'
+  | 'hatch' | 'seek' | 'power' | 'steer' | 'sight' | 'photo' | 'pattern' | 'sort' | 'blink';
 
 export interface Puzzle {
   id: PuzzleId;
+  /** Which of its boards, for puzzles that are used in more than one place. */
+  plan?: string;
   /** What to do, in the lower panel. */
   task: string;
   /** The clue that lies beside the puzzle while it is being solved. */
@@ -119,7 +130,11 @@ export interface Stage {
   timeStar: number;
   /** More time, or less, because of an earlier choice. */
   extra?: (When & { seconds: number; why: string })[];
-  prologue?: string[];
+  prologue?: (string | (When & { text: string }))[];
+  /** Nobody counts down any more: no time runs out, nothing costs time, and the first star is for looking at everything. */
+  calm?: true;
+  /** The story ends after this stage. */
+  last?: true;
   intro: { view: string; lines: Line[] };
   task: string;
   /** Said when everything was found. */
@@ -133,8 +148,9 @@ export interface Stage {
   /** A key to turn once the puzzle is solved, and the headlights that come on. */
   ignition?: { view: string; lights: [number, number][] };
   secret: { needs: string[]; name: string; lines: Line[] };
-  /** side: where Khim stands while she talks, so she does not hide what the question is about. */
+  /** side: where the hero stands while they talk, so they do not hide what the question is about. */
   question: { view: string; lines: Line[]; ask: string; side: 'left' | 'right' };
+  /** With only one there is nothing to choose: it simply happens. */
   options: Option[];
   /** The result page. lead is followed by the title of the choice. */
   summary: { title: string; lead: string };

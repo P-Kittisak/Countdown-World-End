@@ -5,6 +5,8 @@ export const HELD = {
   static: [{ filter: 'bandpass', freq: 1900, q: 0.6, gain: 0.06, swell: { every: 0.31, depth: 0.45 } }, { filter: 'bandpass', freq: 620, q: 1.4, gain: 0.038, swell: { every: 0.9, depth: 0.5 } }],
   /** Water through an old valve. */
   water: [{ freq: 620, gain: 0.17, swell: { every: 1.3, depth: 0.3 } }, { filter: 'bandpass', freq: 1500, q: 0.7, gain: 0.04, swell: { every: 0.5, depth: 0.5 } }],
+  /** A small engine where nobody can hear it; only the hull does. */
+  thrust: [{ freq: 190, gain: 0.3, swell: { every: 0.21, depth: 0.3 } }, { filter: 'bandpass', freq: 900, q: 0.8, gain: 0.05, swell: { every: 0.13, depth: 0.5 } }],
 } satisfies Record<string, Bed[]>;
 export type Held = keyof typeof HELD | 'carrier';
 

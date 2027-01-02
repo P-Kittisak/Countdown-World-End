@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { StageId } from '../src/engine/types';
 import { DECISIONS, ENDINGS, ending, totals, type Choices, type EndingId } from '../src/story/outcome';
 
-const stages = Object.keys(DECISIONS) as StageId[];
+/** The years after the hour have choices of their own, but none that weighs anything. */
+const stages = (Object.keys(DECISIONS) as StageId[]).filter((s) => s[0] !== '6');
 /** Only choices that move a number matter to the ending; the rest are told in the scenes. */
 const weighty = stages.filter((s) => s === '1-3' || Object.values(DECISIONS[s]!).some((w) => w.aim || w.people));
 

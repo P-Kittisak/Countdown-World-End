@@ -1,0 +1,108 @@
+{
+ "master": "output/pao19/pao19-1002.png",
+ "crop": [
+  194,
+  20,
+  512
+ ],
+ "face": [
+  [
+   362,
+   262
+  ],
+  [
+   370,
+   248
+  ],
+  [
+   405,
+   243
+  ],
+  [
+   438,
+   250
+  ],
+  [
+   470,
+   246
+  ],
+  [
+   505,
+   243
+  ],
+  [
+   516,
+   256
+  ],
+  [
+   517,
+   290
+  ],
+  [
+   508,
+   326
+  ],
+  [
+   495,
+   350
+  ],
+  [
+   473,
+   374
+  ],
+  [
+   450,
+   392
+  ],
+  [
+   430,
+   394
+  ],
+  [
+   412,
+   382
+  ],
+  [
+   390,
+   358
+  ],
+  [
+   376,
+   332
+  ],
+  [
+   366,
+   300
+  ]
+ ],
+ "feather": 3,
+ "seed": 31,
+ "takes": 2,
+ "denoise": 0.56,
+ "character": "masterpiece, best quality, newest, safe, solo, close-up portrait, original character, 1man, 19-year-old Thai young man with short spiky black hair, tan skin, clever dark brown eyes, sage green jacket over a white t-shirt. Very thin delicate lineart, soft cel shading with gentle gradients, television anime key visual quality, plain light grey background.",
+ "negative": "worst quality, low quality, blurry, artist name, text, watermark, nsfw, 3d, realistic, thick lips, lipstick, sweatdrop, tears, red mark, large nose shadow, forehead mark, hands, steam, emphasis lines, child, glasses, beard, half-closed eyes, sleepy, smug",
+ "expressions": {
+  "serious": {
+   "prompt": "Serious, determined and focused, eyebrows lowered and slightly drawn together, steady strong gaze at viewer, firm closed mouth.",
+   "avoid": "smile, blush, scared, angry shouting"
+  },
+  "worried": {
+   "prompt": "Worried and uneasy, inner eyebrows raised, eyes looking down to the side, small slightly open mouth with downturned corners.",
+   "avoid": "smile, crying, angry"
+  },
+  "smile": {
+   "prompt": "Warm relieved closed-mouth smile, corners of the mouth clearly turned up, relaxed eyebrows, soft light blush, eyes open looking at viewer.",
+   "avoid": "sad, frown, open mouth, smug"
+  },
+  "surprised": {
+   "prompt": "Surprised, eyes wide open with small pupils, eyebrows raised high, small round open mouth.",
+   "avoid": "smile, screaming, sad",
+   "denoise": 0.62
+  },
+  "neutral": {
+   "prompt": "Calm, curious and gentle, relaxed eyebrows, eyes open looking at viewer, small relaxed closed mouth, straight.",
+   "avoid": "smile, frown, sad, angry",
+   "denoise": 0.5
+  }
+ }
+}

@@ -3,6 +3,7 @@ import { startAmbience } from './ambience';
 import { startHeld, type Held, type HeldSound } from './held';
 import { startMusic } from './music';
 import { SFX, type Sfx } from './sfx';
+import { VOICES } from './voices';
 
 type Bus = 'music' | 'ambience' | 'sfx';
 const BUSES = ['music', 'ambience', 'sfx'] as const;
@@ -20,6 +21,7 @@ class Sound {
   /** What should be playing. Remembered while sound is still locked. */
   private want = { music: '', ambience: '' };
   private heat = 0;
+  private chapter = 1;
   private motor: { stop(): void } | null = null;
   private starter: { stop(): void } | null = null;
   private held = new Map<Held, HeldSound>();
@@ -62,7 +64,15 @@ class Sound {
   }
 
   /** Empty name: silence. */
-  music(name: string): void { this.want.music = name; this.swap('music', name, (c, o) => startMusic(c, o, name, () => this.heat)); }
+  music(name: string): void { this.want.music = name; this.swap('music', name, (c, o) => startMusic(c, o, name, () => this.heat, VOICES[this.chapter - 1])); }
+  /** Each chapter plays the same music on its own instrument. */
+  voice(chapter: number): void {
+    if (chapter === this.chapter) return;
+    this.chapter = chapter;
+    // The piece that plays now would go on with the old one.
+    this.fade('music');
+    this.want.music = '';
+  }
   scene(name: string): void { this.want.ambience = name; this.swap('ambience', name, (c, o) => startAmbience(c, o, name)); }
 
   /** 0 at the start of a stage, 1 when the time is gone. */

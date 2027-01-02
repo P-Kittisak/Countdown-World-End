@@ -1,0 +1,285 @@
+/* The puzzles of chapters 2 to 6. All of them are drawn boards with plates to press; each place has its own paint. */
+.toy { --plate: #1b2440; --key: #2c3a63; --line: #93a6d8; --ink: #f4f1ff; --lit: #ffd27a; --bad: #ff6f78; font-family: "Bai Jamjuree", "Leelawadee UI", sans-serif; }
+.toy text { fill: var(--ink); font-weight: 600; pointer-events: none; }
+.toy .quiet { opacity: .72; font-weight: 400; }
+.ground-plate { fill: var(--plate); }
+.key { cursor: pointer; }
+.key > rect:first-child { fill: var(--key); stroke: #fff4e433; stroke-width: 2; transition: fill .12s; }
+.key:hover > rect:first-child { stroke: var(--cream); }
+.key.on > rect:first-child { stroke: var(--lit); stroke-width: 4; }
+.key:focus-visible { outline: 0; }
+.key:focus-visible > rect:first-child { stroke: var(--ember); stroke-width: 6; }
+.key.main > rect:first-child { fill: var(--cream); stroke: none; }
+.key.main text { fill: var(--night); }
+.key.main:hover > rect:first-child { fill: #ffd9b8; }
+.key.main:focus-visible > rect:first-child { stroke: var(--ember); stroke-width: 6; }
+.key.stuck, .key.used { cursor: default; }
+.key.used { opacity: .45; }
+.toy .shown > rect:first-child { stroke: var(--lit); stroke-width: 5; animation: nudge 1s ease-in-out 3; }
+.solved .key { pointer-events: none; }
+.digits-big { font-family: "Saira Extra Condensed", sans-serif; }
+@keyframes nudge { 50% { stroke: #fff; stroke-width: 9; } }
+
+/* boards that come with sliders below them */
+.with-sliders { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: .5rem; min-height: 0; }
+.slides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; align-items: center; gap: .3rem 1.4rem; width: min(64rem, 100%); margin: 0 auto; }
+.slide { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .7rem; font-weight: 600; white-space: nowrap; }
+.slide input { height: 2.6rem; margin: 0; cursor: pointer; }
+.fit-note { min-width: 9.5em; color: #ffd27a; text-align: center; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- 2: a station, teal and white light */
+.crowd, .wires, .rails, .steps, .heads { --plate: #12263a; --key: #1f4560; --line: #7fc4cf; }
+.stream { fill: none; stroke-linejoin: round; stroke-linecap: round; opacity: .9; }
+.s0 { stroke: #e58f6a; } .s1 { stroke: #e6c65f; } .s2 { stroke: #63b9c9; } .s3 { stroke: #a998e0; }
+.crowd .key.stuck > rect:first-child { fill: #4a3a3a; }
+.arrow { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.broken { stroke: var(--bad); stroke-width: 4; }
+.stairs > path:first-child { fill: #0c1a2a; stroke: var(--line); stroke-width: 2; }
+.stairs .step { stroke: #7fc4cf3d; stroke-width: 2; }
+.stairs.over > path:first-child { stroke: var(--bad); stroke-width: 5; }
+.stairs.fine > path:first-child { stroke: #7ed9a4; stroke-width: 4; }
+.toy .stairs.over .came { fill: var(--bad); } .toy .stairs.fine .came { fill: #7ed9a4; }
+.crowd.solved .stream { stroke-dasharray: 3 15; animation: march .7s linear infinite; }
+@keyframes march { to { stroke-dashoffset: -18; } }
+
+.wires .bore, .ducts .bore { fill: none; stroke: #0a1524; stroke-width: 20; }
+.wires .core { fill: none; stroke: #6c8fa0; stroke-width: 9; }
+.tile > rect:first-child { fill: #1a3a52; stroke: #ffffff1c; }
+.tile .joint { fill: #6c8fa0; }
+.tile.fed .core, .end.fed .core { stroke: var(--lit); }
+.tile.fed .joint { fill: var(--lit); }
+.end > rect:first-child { fill: #0c1a2a; }
+.end .tag { fill: #2b5d74; stroke: #ffffff40; stroke-width: 2; }
+.end.fed .tag { fill: #a5701d; stroke: var(--lit); }
+.rust { stroke: #d68b5a; stroke-width: 4; stroke-linecap: round; }
+
+.track-bed { fill: none; stroke: #0a1524; stroke-width: 15; stroke-linecap: round; }
+.track-line { fill: none; stroke: #7893a6; stroke-width: 4; }
+.points circle { fill: #0a1524; stroke: var(--cream); stroke-width: 3; }
+.points path { stroke: var(--cream); stroke-width: 9; stroke-linecap: round; }
+.platform-end circle { fill: var(--bad); }
+.platform-end rect { fill: #b9c6d2; stroke: #0a1524; stroke-width: 2; }
+.platform-end.free circle { fill: #7ed9a4; }
+.trap { fill: #b0574d; }
+.ride { fill: none; stroke: var(--lit); stroke-width: 8; stroke-linecap: round; opacity: .9; animation: ride 1.1s ease-out; stroke-dasharray: 1; }
+@keyframes ride { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.brass { stroke: #d8ab55; stroke-width: 8; stroke-linecap: round; }
+.knob { fill: #f0cd83; stroke: #6d4d1a; stroke-width: 2; }
+
+.part { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.steps .key.on > rect:first-child { fill: #2f6f63; stroke: #7ed9a4; }
+.steps .key.on .part { stroke: #fff; }
+.lamp-dot { fill: #0a1524; stroke: #ffffff66; stroke-width: 3; }
+.lamp-dot.on { fill: var(--lit); stroke: #fff; }
+
+.carriage { fill: #b9c4cc; stroke: #6e7f8c; stroke-width: 4; }
+.stripe { stroke: #2f9c95; stroke-width: 16; }
+.heads .window { fill: #f7e2a8; stroke: #6e7f8c; stroke-width: 3; }
+.doorway { fill: #ffedbd; stroke: #6e7f8c; stroke-width: 4; }
+.edge-line { stroke: #e9c84e; stroke-width: 7; }
+.group .body { fill: #16263a; stroke: #f4f1ff; stroke-width: 1.500; animation: walk-in 1.3s calc(var(--k) * 70ms) ease-in both; }
+.group.out .body { fill: #b0473f; animation-name: walk-out; animation-timing-function: ease-out; }
+.heads.solved .doorway { fill: #8fa0ac; transition: fill .4s; }
+@keyframes walk-in { 0% { opacity: 0; transform: translateY(38px); } 25%, 66% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-62px); } }
+@keyframes walk-out { 0% { opacity: 0; transform: translateY(-62px); } 30%, 72% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(40px); } }
+
+/* ---------- 3: screens before dawn */
+.filter, .orbit, .match, .scatter, .reply { --plate: #1c2433; --key: #2d3b55; --line: #9db4d6; }
+.tick { fill: #0f1522; stroke: var(--line); stroke-width: 2; }
+.on .tick { fill: #d7a53c; stroke: #fff; }
+.tick-mark { fill: none; stroke: #1c2433; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.tray { fill: #0f1522; stroke: #ffffff26; stroke-width: 2; }
+.letter rect { fill: #f3e6c8; stroke: #6a5a48; stroke-width: 1.500; }
+.letter path { fill: none; stroke: #6a5a48; stroke-width: 1.500; }
+.year { stroke: #ffffff12; stroke-width: 2; }
+.model { fill: none; stroke: #7f93b5; stroke-width: 3; stroke-dasharray: 9 9; }
+.orbit .mine { fill: none; stroke: #ffb066; stroke-width: 5; stroke-linecap: round; }
+.dot { fill: #1c2433; stroke: #f3e6c8; stroke-width: 3; }
+.dot.near { fill: #ffd27a; stroke: #fff; }
+.earth { fill: #2f6fb4; stroke: #a9d8f2; stroke-width: 4; }
+.orbit.solved .mine { stroke: #fff; filter: drop-shadow(0 0 8px #ffb066); }
+.a-key { fill: none; stroke: #8792a8; stroke-width: 3; stroke-linecap: round; }
+.a-key.red { stroke: #ff7a70; } .a-key.blue { stroke: #6db6ff; } .a-key.brass { stroke: #f0c46a; }
+.sea { fill: #1d4468; }
+.grid-line { stroke: #ffffff14; stroke-width: 2; }
+.land circle { fill: #74865a; }
+.shore circle { fill: #c9c79a; stroke: #c9c79a; stroke-width: 9; }
+.fall { fill: none; stroke: #ffffff66; stroke-width: 2; stroke-dasharray: 5 7; }
+.bit circle { fill: #fff; }
+.bit .halo-ring { fill: #ffffff2e; stroke: #fff; stroke-width: 2; }
+.bit.bad circle { fill: var(--bad); } .bit.bad .halo-ring { fill: #ff6f7850; stroke: var(--bad); }
+.reply .key.on > rect:first-child { fill: #4b5f3a; }
+.reply .key.machine.on > rect:first-child { fill: #5a3a44; }
+.toy .secs { fill: #ffd27a; }
+.bar-back { fill: #0f1522; }
+.bar-fill { fill: #7ed9a4; }
+.bar-fill.over { fill: var(--bad); }
+.bar-mark { stroke: #fff; stroke-width: 4; }
+
+/* ---------- 4: iron and lamp light */
+.gears, .ducts, .pack, .knock, .rings { --plate: #2a221d; --key: #473a30; --line: #d8b98d; }
+.cog { fill: #8d8379; stroke: #1a1512; stroke-width: 2; stroke-linejoin: round; }
+.cog-in { fill: #6b625a; stroke: #1a1512; stroke-width: 2; }
+.hub { fill: #2a221d; stroke: #c9b79c; stroke-width: 2; }
+.fixed .cog { fill: #a0593f; } .fixed .cog-in { fill: #7c4230; }
+.fixed.gold .cog { fill: #c99a45; } .fixed.gold .cog-in { fill: #9b7230; }
+.crank-arm { stroke: #e6d6bd; stroke-width: 9; stroke-linecap: round; }
+.axle { fill: #1a1512; stroke: #e6d6bd; stroke-width: 4; }
+.key.axle-key > rect:first-child { fill: #fff0; stroke: none; }
+.key.axle-key:not(.full) > rect:first-child { fill: #1a151266; stroke: #e6d6bd80; stroke-width: 3; stroke-dasharray: 8 8; }
+.key.axle-key.open > rect:first-child { stroke: var(--lit); }
+.key.axle-key:focus-visible > rect:first-child { stroke: var(--ember); stroke-width: 6; stroke-dasharray: none; }
+.wheel-turn[style] { animation: cog calc(1.1s / var(--s)) linear infinite; animation-direction: normal; }
+.wheel-turn[style*="--d:-1"] { animation-direction: reverse; }
+@keyframes cog { to { rotate: 1turn; } }
+.ducts .bore { stroke: #120e0b; stroke-width: 44; stroke-linecap: butt; }
+.ducts .core { fill: none; stroke: #9a8a77; stroke-width: 34; stroke-linecap: butt; }
+.ducts .joint { fill: #b3a18b; stroke: #120e0b; stroke-width: 4; }
+.ducts .tile > rect:first-child { fill: #3a3029; }
+.ducts .tile.fed .core, .ducts .end.fed .core { stroke: #8fd3e6; } .ducts .tile.fed .joint { fill: #c4ecf6; }
+.ducts .end > rect:first-child { fill: #1a1512; } .ducts .end .tag { fill: #5a4a3c; } .ducts .end.fed .tag { fill: #2f6f83; stroke: #c4ecf6; }
+.shelf { fill: #6e4d34; stroke: #2a1b10; stroke-width: 5; }
+.key.cell-key > rect:first-child { fill: #3a2a1e; stroke: #6e4d3466; stroke-width: 2; }
+.key.cell-key:focus-visible > rect:first-child { stroke: var(--ember); stroke-width: 6; }
+.thing { pointer-events: none; }
+.thing rect { stroke: #1a120c; stroke-width: 0; }
+.ghost { opacity: .72; } .ghost.no { fill: #b0473f; }
+.toy .thing-name { fill: #2a1b10; }
+.pack .key:not(.cell-key, .used) { touch-action: none; cursor: grab; }
+.cell-word rect { fill: var(--key); }
+.said rect { fill: #1a1512; stroke: #ffffff26; stroke-width: 2; }
+.said.now rect { stroke: var(--lit); stroke-width: 4; }
+.said.known rect { fill: #4b5f3a; }
+.pipe-end circle { fill: #6b625a; stroke: #1a1512; stroke-width: 4; }
+.pipe-end .ring-out { fill: #8d8379; }
+.pipe-end.hit circle:last-child { fill: #fff1c8; } .pipe-end.hit .ring-out { fill: var(--lit); }
+.key.main.strike > rect:first-child { fill: #a9998a; } .key.main.strike.hit > rect:first-child { fill: #ffe7ae; }
+.band { fill: none; stroke: #857a70; }
+.ring-1 .band { stroke: #6f655c; } .ring-2 .band { stroke: #5b524a; }
+.right .band { stroke: #b08a45; }
+.notch { fill: #2a221d; stroke: var(--lit); stroke-width: 3; }
+.rivet { fill: #2a221d; }
+.pointer { fill: var(--lit); }
+.bolt-core { fill: #1a1512; stroke: #d8b98d; stroke-width: 4; }
+
+/* ---------- 5: nothing but black around it */
+.hatch, .seek, .power, .steer, .sight { --plate: #0c1020; --key: #26304f; --line: #a9c6ea; }
+.frame { fill: #c3ccd6; stroke: #5f6c7c; stroke-width: 4; }
+.lid { fill: #e4e9ee; stroke: #8795a5; stroke-width: 4; }
+.hatch .digits-big { fill: #1b2440; } .toy .on-lid { fill: #1b2440; }
+.gauge-back { fill: none; stroke: #c3ccd6; stroke-width: 16; }
+.gauge-fill { fill: none; stroke: #3a9f78; stroke-width: 16; }
+.latch { fill: #d9762e; stroke: #3a2413; stroke-width: 3; }
+.hatch .key > rect:first-child { fill: #5f6c7c; }
+.hatch .key.on > rect:first-child { fill: #2f6f63; stroke: #7ed9a4; }
+.air-rim { fill: none; stroke: #9fdcff; stroke-width: 9; opacity: .55; }
+.town { fill: #ffd27a; }
+.sun-glow { fill: #fff6d83d; }
+.seek .ring { pointer-events: none; }
+.toy .hold { stroke: var(--ember); stroke-width: 8; stroke-dasharray: 1; fill: none; }
+.trace { fill: none; stroke: #8ff0c0; stroke-width: 3; stroke-linejoin: round; }
+.seek { cursor: crosshair; }
+.case { fill: #12182c; stroke: #a9c6ea; stroke-width: 3; }
+.pole { fill: #a9c6ea; }
+.charge-bar { fill: #7ed9a4; }
+.power .full > rect:first-child { stroke: #7ed9a4; stroke-width: 4; } .toy .count-right { fill: #7ed9a4; }
+.power .open > rect:first-child { stroke: var(--lit); }
+.key.chip > rect:first-child { fill: #3a9f78; stroke: #fff; }
+.limit { fill: none; stroke: #ff6f7880; stroke-width: 3; stroke-dasharray: 10 10; }
+.cross { stroke: #a9c6ea40; stroke-width: 2; }
+.goal-ring { fill: #ffffff0d; stroke: #a9c6ea; stroke-width: 4; }
+.steer.heard .goal-ring { stroke: #7ed9a4; }
+.lantern > path { fill: #d9c9a0; stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
+.glow { fill: #ffc86340; } .flame { fill: #fff3c0; }
+.jet { fill: #9fdcff; opacity: .85; }
+.steer { cursor: crosshair; }
+.rock > g > path:first-child { fill: #6d6560; stroke: #3b3532; stroke-width: 4; }
+.crater { fill: #524b47; }
+.gas { fill: #dff2ff66; }
+.vent circle { fill: #e9f6ff; }
+.window-arc { fill: #ffd27a30; stroke: #ffd27a; stroke-width: 3; }
+.aim-line { stroke: #ffd27a; stroke-width: 3; stroke-dasharray: 8 9; }
+
+/* ---------- 6: paper, glass and a night sky */
+.photo, .pattern, .sort, .blink { --plate: #2b3a36; --key: #41564f; --line: #cfe3d4; }
+.photo-rim { fill: none; stroke: #fbf0d6; stroke-width: 4; }
+.photo .key.on .photo-rim { stroke: var(--lit); stroke-width: 9; }
+.photo .key:focus-visible .photo-rim { stroke: var(--ember); stroke-width: 9; }
+.photo .shown .photo-rim { stroke: var(--lit); stroke-width: 10; }
+.photo.solved .photo-rim { stroke: #fff0; transition: stroke .5s; }
+.glass { fill: #10161c; stroke: #55665f; stroke-width: 9; }
+.pattern .key > rect:first-child { fill: #fff0; stroke: none; }
+.pattern .key:focus-visible > rect:first-child { stroke: var(--ember); stroke-width: 5; }
+.pin { fill: #cfe3d4; } .on .pin { fill: var(--lit); }
+.draw-line { fill: none; stroke: #ffd27a; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.pattern { touch-action: none; }
+.card-key > rect { fill: #fbf0d6; }
+.toy.sort .card-key text { fill: #33264a; }
+.sketch { fill: #f2e2bd; }
+.pencil { fill: none; stroke: #5a4b63; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pencil.star { stroke: #c0392b; }
+.night { fill: #0b1030; }
+.blink .key:not(.main) > rect:first-child { fill: #fff0; stroke: none; }
+.blink .key:not(.main):hover > rect:first-child { stroke: #ffffff66; stroke-width: 2; }
+.blink .key:not(.main):focus-visible > rect:first-child { stroke: var(--ember); stroke-width: 5; }
+.far-star { fill: #fff; }
+.found-star { fill: none; stroke: var(--lit); stroke-width: 4; }
+
+@media (max-aspect-ratio: 4/5) {
+  .slides { grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .8rem; padding: 0 .3rem; }
+  .slide { grid-column: 1 / -1; grid-template-columns: 6.2em minmax(0, 1fr); }
+  .fit-note { text-align: left; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) { .slide { font-size: .85rem; gap: .4rem; } .slides { gap: 0 .8rem; } .slide input { height: 2.1rem; } .slides .main-button { min-height: 2.2rem; padding: .1rem .9rem; } .fit-note { font-size: .82rem; min-width: 8.5em; } }
+
+/* ---------- the last page */
+.finale { position: fixed; z-index: 12; inset: 0; overflow: hidden; background: var(--night); container-type: size; animation: reveal 1.8s ease-out; transition: opacity .7s; }
+.finale::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#140e2400 52%, #140e2494 76%, #140e24d9); pointer-events: none; }
+.finale-page { position: absolute; z-index: 1; inset: 0; width: 100%; display: grid; align-content: end; justify-items: center; padding: 1.5rem 1.4rem calc(4.6rem + var(--safe)); }
+.finale-page p { max-width: 62rem; text-shadow: 0 1px 3px #140e24, 0 0 18px #140e24, 0 0 34px #140e24; font-size: calc(clamp(1.2rem, 2.2vw, 1.6rem) * var(--text-size, 1)); line-height: 1.7; text-align: center; text-wrap: balance; opacity: 0; transition: opacity .4s; }
+.finale-page p.on { opacity: 1; }
+.finale-page .talk-next { right: auto; left: 50%; translate: -50%; bottom: calc(1.6rem + var(--safe)); }
+.finale.telling .talk-next { opacity: 1; animation: turn 9s linear infinite; }
+.finale-name { position: absolute; z-index: 1; inset: auto 0 0; display: grid; justify-items: center; gap: .5rem; padding: 2rem 1.2rem calc(2rem + var(--safe)); text-align: center; text-shadow: 0 1px 4px #140e24, 0 0 22px #140e24; animation: rise .8s ease-out; }
+.finale-name small { color: var(--ember); font-size: 1rem; font-weight: 600; }
+.finale-name h2 { font-size: clamp(2.2rem, 6.5vw, 4.2rem); line-height: 1.25; }
+.finale-name p { color: var(--cream); text-wrap: balance; }
+.finale-name .main-button { margin-top: .8rem; min-width: 11rem; }
+
+/* ---------- ten years later, the places look the way the hour left them */
+[data-world="rain"] .scene-pic, [data-world="rain"] .prop img { filter: saturate(.94) sepia(.07); }
+[data-world="lights"] .scene-pic, [data-world="lights"] .prop img { filter: saturate(.74) brightness(.92); }
+[data-world="mountain"] .scene-pic, [data-world="mountain"] .prop img, [data-world="mountain"] .event-pic { filter: saturate(.46) brightness(.74) contrast(.96); }
+[data-world="silence"] .scene-pic, [data-world="silence"] .prop img, [data-world="silence"] .event-pic { filter: saturate(.55) brightness(.82) hue-rotate(-6deg); }
+.finale .event-pic { filter: none !important; }
+
+/* ---------- the notebook */
+.book { width: min(46rem, calc(100% - 2rem)); }
+.book h3 { margin: 1.1rem 0 .5rem; font-size: 1.1rem; }
+.book-sum { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; font-weight: 600; }
+.book-sum span { display: flex; align-items: center; gap: .35rem; }
+.book-sum .jasmine { width: 1.2rem; height: 1.2rem; }
+.book-ends, .book-memories { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem 1rem; }
+.book-ends li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; gap: .8rem; }
+.book-ends img, .book-ends i { width: 7rem; aspect-ratio: 7 / 4; object-fit: cover; border-radius: 3px; }
+.book-ends i { display: grid; place-items: center; background: var(--night); color: var(--dim); }
+.book li b { display: block; line-height: 1.4; }
+.book li small { display: block; color: var(--dim); line-height: 1.45; }
+.book-tip { margin-top: .7rem; font-size: .92rem; color: var(--dim); }
+.book-memories li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem; align-items: start; opacity: .66; }
+.book-memories .jasmine { width: 1.5rem; height: 1.5rem; margin-top: .1rem; color: #fff4e433; }
+.book-memories li.on { opacity: 1; }
+.book-memories .on .jasmine { color: #fff; filter: drop-shadow(0 0 6px var(--ember)); }
+.timeline > header > span { display: flex; gap: .4rem; }
+.links.many .link { opacity: .2; filter: none; stroke-width: 2; }
+.links.many .link.mine, .links.many .link.fresh { opacity: .95; stroke-width: 3; filter: drop-shadow(0 0 5px var(--ember)); }
+.toasts .earned { background: #fff; }
+@media (max-aspect-ratio: 4/5) {
+  .title-menu { grid-template-columns: 1fr 1fr 1fr; }
+  .title-menu .main-button { grid-column: 1 / -1; }
+  .title-menu .plain-button { padding-inline: .3rem; }
+  .book-ends, .book-memories { grid-template-columns: 1fr; }
+  .finale .event-pic { --w: 175cqh; top: 0; mask-image: none; }
+}
+.calm .group .body { animation: none; }

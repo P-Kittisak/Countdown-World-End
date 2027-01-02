@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { begin, clamp, collect, connect, drag, hear, listen, open, post, touch, turnKey } from './play';
+import { before, begin, clamp, collect, connect, drag, hear, listen, open, post, saveOf, touch, turnKey, type Choices } from './play';
 
 const clock = async (page: Page) => {
   const [m, s] = (await page.locator('.clock .digits').innerText()).split(':').map(Number);
@@ -221,18 +221,21 @@ test('with the countdown off nothing runs out', async ({ page }) => {
   await expect(page.locator('.clock .digits')).toHaveText('60:00');
 });
 
-test('stages that are not built say so and cannot be entered', async ({ page }) => {
-  await open(page);
+test('the other chapters open when the first is over, and the last one when all of them are', async ({ page }) => {
+  await open(page, {}, { version: 1, stages: {} });
   await page.getByRole('button', { name: 'ดูเส้นเวลา' }).click();
-  await expect(page.locator('.node')).toHaveCount(30);
-  await expect(page.locator('.node.open')).toHaveCount(1);
-  for (const id of ['2-1', '2-5', '5-1', '6-3']) {
+  const detail = page.locator('.detail');
+  for (const [id, first] of [['1-2', 'รถคันสุดท้าย'], ['2-1', 'ดาดฟ้าชั้นเก้า'], ['5-1', 'ดาดฟ้าชั้นเก้า'], ['2-5', 'ที่นั่งคนขับ'], ['6-1', 'ดาดฟ้าชั้นเก้า'], ['6-3', 'โทรศัพท์ของยายสร้อย']]) {
     await page.locator(`[data-stage="${id}"]`).click();
-    await expect(page.locator('.detail')).toContainText('ยังไม่เปิด');
-    await expect(page.locator('.detail .main-button')).toHaveCount(0);
+    await expect(detail).toContainText(`เล่น "${first}" ให้จบก่อน`);
+    await expect(detail.locator('.main-button')).toHaveCount(0);
   }
-  // Built, but its turn has not come.
-  await page.locator('[data-stage="1-2"]').click();
-  await expect(page.locator('.detail')).toContainText('เล่น "รถคันสุดท้าย" ให้จบก่อน');
-  await expect(page.locator('.detail .main-button')).toHaveCount(0);
+  const after = async (choices: Choices) => { await page.evaluate((p) => localStorage.setItem('countdown.progress', p), JSON.stringify(saveOf(choices))); await page.reload(); await page.getByRole('button', { name: 'ดูเส้นเวลา' }).click(); };
+  await after(before('2-1'));
+  for (const id of ['2-1', '3-1', '4-1', '5-1']) { await page.locator(`[data-stage="${id}"]`).click(); await expect(detail.getByRole('button', { name: 'เล่นด่านนี้' })).toBeVisible(); }
+  await page.locator('[data-stage="6-1"]').click();
+  await expect(detail).toContainText('เล่น "ชานชาลาหมายเลขสาม" ให้จบก่อน');
+  await after(before('6-1'));
+  await page.locator('[data-stage="6-1"]').click();
+  await expect(detail.getByRole('button', { name: 'เล่นด่านนี้' })).toBeVisible();
 });

@@ -4,9 +4,41 @@ import { stage12 } from './stage-1-2';
 import { stage13 } from './stage-1-3';
 import { stage14 } from './stage-1-4';
 import { stage15 } from './stage-1-5';
+import { stage21 } from './stage-2-1';
+import { stage22 } from './stage-2-2';
+import { stage23 } from './stage-2-3';
+import { stage24 } from './stage-2-4';
+import { stage25 } from './stage-2-5';
+import { stage31 } from './stage-3-1';
+import { stage32 } from './stage-3-2';
+import { stage33 } from './stage-3-3';
+import { stage34 } from './stage-3-4';
+import { stage35 } from './stage-3-5';
+import { stage41 } from './stage-4-1';
+import { stage42 } from './stage-4-2';
+import { stage43 } from './stage-4-3';
+import { stage44 } from './stage-4-4';
+import { stage45 } from './stage-4-5';
+import { stage51 } from './stage-5-1';
+import { stage52 } from './stage-5-2';
+import { stage53 } from './stage-5-3';
+import { stage54 } from './stage-5-4';
+import { stage55 } from './stage-5-5';
+import { stage61 } from './stage-6-1';
+import { stage62 } from './stage-6-2';
+import { stage63 } from './stage-6-3';
+import { stage64 } from './stage-6-4';
+import { stage65 } from './stage-6-5';
 
-/** Every stage that can be played today. The rest of the hour is on the timeline, marked as not open yet. */
-export const STAGES: Partial<Record<StageId, Stage>> = { '1-1': stage11, '1-2': stage12, '1-3': stage13, '1-4': stage14, '1-5': stage15 };
+/** Every stage that can be played. One that is planned but missing here shows on the timeline as not open yet. */
+export const STAGES: Partial<Record<StageId, Stage>> = {
+  '1-1': stage11, '1-2': stage12, '1-3': stage13, '1-4': stage14, '1-5': stage15,
+  '2-1': stage21, '2-2': stage22, '2-3': stage23, '2-4': stage24, '2-5': stage25,
+  '3-1': stage31, '3-2': stage32, '3-3': stage33, '3-4': stage34, '3-5': stage35,
+  '4-1': stage41, '4-2': stage42, '4-3': stage43, '4-4': stage44, '4-5': stage45,
+  '5-1': stage51, '5-2': stage52, '5-3': stage53, '5-4': stage54, '5-5': stage55,
+  '6-1': stage61, '6-2': stage62, '6-3': stage63, '6-4': stage64, '6-5': stage65,
+};
 
 export interface Chapter {
   n: 1 | 2 | 3 | 4 | 5 | 6;
@@ -35,7 +67,7 @@ export const CHAPTERS: Chapter[] = [
   { n: 4, place: 'เทือกเขาแอลป์', short: 'แอลป์', clock: '12:00', who: 'เอเลียส', role: 'คนเฝ้าหลุมหลบภัย', line: 'ประตูหนักสิบสองตัน เปิดได้อีกครั้งเดียว', sky: 'col-europe',
     stages: stages(4, [['ประตูสิบสองตัน', 57], ['อากาศสำหรับสามร้อยคน', 44], ['ชั้นวางสุดท้าย', 31], ['คนที่มาทีหลัง', 16], ['ปิดประตู', 4]]) },
   { n: 5, place: 'วงโคจร', clock: '11:00', who: 'มะลิ', role: 'วิศวกรคนสุดท้ายบนสถานี', line: 'ชื่อเดียวกับดาวที่ต้องทำลาย', sky: 'col-orbit',
-    stages: stages(5, [['ที่นั่งว่างหนึ่งที่', 60], ['บ้านอยู่ข้างล่าง', 42], ['ไฟไม่พอ', 28], ['นำทางตะเกียง', 20], ['ชื่อเดียวกัน', 13]]) },
+    stages: stages(5, [['ที่นั่งว่างหนึ่งที่', 60], ['บ้านอยู่ข้างล่าง', 42], ['ไฟไม่พอ', 28], ['นำทางตะเกียง', 20], ['ชื่อเดียวกัน', 15]]) },
   { n: 6, place: 'สิบปีหลังจากนั้น', clock: '', who: 'เปา', role: 'เด็กที่ท่าดาวในวันนั้น', line: 'ตามหาสิ่งที่ห้าคนทิ้งไว้', sky: 'col-after',
     stages: stages(6, [['ทะเบียนรถ', 0], ['โทรศัพท์ของยายสร้อย', 0], ['จดหมาย 212 ฉบับ', 0], ['หลังประตู', 0], ['ดาวที่ไม่ขยับ', 0]]) },
 ];

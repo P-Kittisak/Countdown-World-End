@@ -1,0 +1,106 @@
+{
+ "master": "output/mali5/mali5-1002.png",
+ "crop": [
+  194,
+  60,
+  512
+ ],
+ "face": [
+  [
+   353,
+   232
+  ],
+  [
+   372,
+   207
+  ],
+  [
+   440,
+   213
+  ],
+  [
+   470,
+   230
+  ],
+  [
+   500,
+   226
+  ],
+  [
+   560,
+   231
+  ],
+  [
+   573,
+   255
+  ],
+  [
+   576,
+   290
+  ],
+  [
+   561,
+   330
+  ],
+  [
+   541,
+   365
+  ],
+  [
+   520,
+   395
+  ],
+  [
+   480,
+   424
+  ],
+  [
+   450,
+   431
+  ],
+  [
+   415,
+   411
+  ],
+  [
+   385,
+   386
+  ],
+  [
+   362,
+   350
+  ],
+  [
+   352,
+   300
+  ],
+  [
+   349,
+   260
+  ]
+ ],
+ "feather": 3,
+ "seed": 21,
+ "takes": 2,
+ "denoise": 0.55,
+ "character": "masterpiece, best quality, newest, safe, solo, close-up portrait, original character, 1woman, adult 34-year-old Thai woman with a chin-length black bob, light tan skin, large warm dark brown eyes, tiny beauty mark under her left eye, pale blue-grey coverall with an orange zipper, small white flower charm at her neck. Very thin delicate lineart, soft cel shading with gentle gradients, television anime key visual quality, plain light grey background.",
+ "negative": "worst quality, low quality, blurry, artist name, text, watermark, nsfw, 3d, realistic, thick lips, lipstick, sweatdrop, tears, red mark, large nose shadow, forehead mark, hands, steam, emphasis lines, child, glasses, pale skin",
+ "expressions": {
+  "serious": {
+   "prompt": "Serious, determined and focused, eyebrows lowered and slightly drawn together, steady strong gaze at viewer, firm closed mouth.",
+   "avoid": "smile, blush, scared, angry shouting"
+  },
+  "worried": {
+   "prompt": "Worried and uneasy, inner eyebrows raised, eyes looking down to the side, small slightly open mouth with downturned corners.",
+   "avoid": "smile, crying, angry"
+  },
+  "smile": {
+   "prompt": "Warm relieved closed-mouth smile, corners of the mouth clearly turned up, relaxed eyebrows, soft light blush, eyes open looking at viewer.",
+   "avoid": "sad, frown, open mouth, smug"
+  },
+  "surprised": {
+   "prompt": "Surprised, eyes wide open with small pupils, eyebrows raised high, small round open mouth.",
+   "avoid": "smile, screaming, sad"
+  }
+ }
+}

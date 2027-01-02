@@ -1,4 +1,8 @@
 import type { Page } from '@playwright/test';
+import { pastFacts } from '../../src/engine/progress';
+import type { Stage, StageId } from '../../src/engine/types';
+import { DECISIONS } from '../../src/story/outcome';
+import { walk } from './solve';
 
 /** Opens the game with text shown at once, so tests spend their time on the game and not on reading. */
 export async function open(page: Page, settings: Record<string, unknown> = {}, progress?: unknown): Promise<string[]> {
@@ -202,6 +206,56 @@ export async function solve(page: Page, id: Id): Promise<void> {
 /** Hears the question out and makes a choice. */
 export async function choose(page: Page, option: string): Promise<void> {
   await hear(page);
+  await page.locator(`[data-option="${option}"] .pick`).click();
+  await page.locator(`[data-option="${option}"] .main-button`).click();
+}
+
+// ---------- any stage of the whole game
+
+export type Choices = Partial<Record<StageId, string>>;
+const ALL = Object.keys(DECISIONS) as StageId[];
+
+/** One plain way through everything a stage needs to be open, changed where a test says so. A star after a choice means its secret was found. */
+export function before(id: StageId, changed: Choices = {}): Choices {
+  const mine = ALL.filter((s) => (s[0] === id[0] ? s < id : s[0] === '1' || id[0] === '6'));
+  return { ...Object.fromEntries(mine.map((s) => [s, Object.keys(DECISIONS[s]!)[0]!])), ...changed };
+}
+export const saveOf = (choices: Choices, endings?: string[]) => ({
+  version: 1,
+  stages: Object.fromEntries(Object.entries(choices).map(([s, c]) => [s, { choice: c.replace('*', ''), stars: [true, true, c.endsWith('*')], left: 80, plays: 1 }])),
+  ...(endings && { endings }),
+});
+/** What the stage will know, as facts. */
+export const factsOf = (id: StageId, choices: Choices): string[] => pastFacts(saveOf(choices) as never, id);
+
+/** From the front page over the timeline into a stage, up to its card. */
+export async function visit(page: Page, id: StageId, choices: Choices = before(id), settings: Record<string, unknown> = {}): Promise<string[]> {
+  const errors = await open(page, settings, saveOf(choices));
+  await page.getByRole('button', { name: /เส้นเวลา/ }).click();
+  await page.locator(`[data-stage="${id}"]`).click();
+  await page.getByRole('button', { name: 'เล่นด่านนี้' }).click();
+  return errors;
+}
+
+/** Past the card and everything that is said before the clock. */
+export async function start(page: Page): Promise<void> {
+  const skip = page.getByRole('button', { name: 'ข้าม', exact: true });
+  await page.locator('.card').or(skip).first().waitFor();
+  if (await skip.count()) await skip.click();
+  await page.locator('.card').click();
+  await page.getByRole('button', { name: 'ข้ามบทพูด' }).click();
+  await page.locator('.go').click();
+  await page.locator('.go').waitFor({ state: 'detached' });
+}
+
+/** Finds what a stage asks for and stands before its puzzle. */
+export async function find(page: Page, stage: Stage, choices: Choices, secret: boolean): Promise<void> {
+  for (const [view, spot] of walk(stage, factsOf(stage.id, choices), secret)) await touch(page, view, spot);
+  await page.locator('.puzzle .toy').waitFor();
+  await page.waitForTimeout(350);
+}
+
+export async function pick(page: Page, option: string): Promise<void> {
   await page.locator(`[data-option="${option}"] .pick`).click();
   await page.locator(`[data-option="${option}"] .main-button`).click();
 }

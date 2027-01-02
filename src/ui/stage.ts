@@ -1,11 +1,14 @@
 import { sound } from '../audio';
 import { FLASH_AT, localTime, minutes, StageClock } from '../engine/clock';
-import { artFor, fits, goalsDone, hintFor, linesFor, look, secondsFor, secretFound, spotsIn } from '../engine/explore';
+import { artFor, fits, goalsDone, hintFor, linesFor, look, sawAll, secondsFor, secretFound, spotsIn } from '../engine/explore';
 import { markOf, starsFor, type StageResult } from '../engine/progress';
 import { settings, TIMER_SPEED } from '../engine/settings';
 import { HINT_COST, MISTAKE_COST, type Line, type Option, type Spot, type Stage } from '../engine/types';
+import { heroOf } from '../story/cast';
+import { WORLD, type EndingId } from '../story/outcome';
 import { confirmDialog, openDialog, settingsDialog } from './dialogs';
 import { art, h, icon, jasmine, mali, maliAt, quiet, wait } from './dom';
+import { endingPage } from './ending';
 import { Hud } from './hud';
 import { PUZZLES, type PuzzleView } from './puzzles';
 import { recapPage, type Recap } from './recap';
@@ -18,8 +21,8 @@ export interface StageHooks {
   past: string[];
   /** The result of an earlier round. The story before the clock is not told twice, unless it changed. */
   before?: StageResult;
-  /** Called once the choice is made and its result was seen. */
-  finished(result: StageResult, option: Option): void;
+  /** Called once the choice is made and its result was seen. Returns what was newly earned by it. */
+  finished(result: StageResult, option: Option): string[];
   /** Back to the timeline, with the lines that were just drawn if there are any. */
   leave(option?: Option): void;
   /** The whole chapter so far, shown when its last stage is over. */
@@ -43,6 +46,7 @@ class StageRun {
   private seen = new Set<string>();
   private hinted = new Set<string>();
   private mistakes = 0;
+  private readonly world: EndingId | undefined;
   private phase: Phase = 'story';
   private view: string;
   /** Somebody is talking, or the stage is not ready for the player yet. */
@@ -57,6 +61,10 @@ class StageRun {
 
   constructor(root: HTMLElement, private readonly stage: Stage, private readonly hooks: StageHooks) {
     this.view = stage.intro.view;
+    this.world = (Object.keys(WORLD) as EndingId[]).find((e) => hooks.past.includes(`end:${e}`));
+    // Ten years later the same places look the way the hour left them.
+    if (this.world) this.el.dataset.world = this.world;
+    sound.voice(Number(stage.id[0]));
     this.hud = new Hud(stage, () => this.pause());
     this.el.append(this.scene.el, this.hud.el, this.panel, this.over, this.toasts);
     this.small = new Talk(this.el, false, stage.cast, () => this.flash());
@@ -64,7 +72,7 @@ class StageRun {
     root.append(this.el);
     this.watch.observe(this.panel);
     this.reset();
-    preloadFaces(['neutral', 'serious', 'worried', 'smile', 'surprised']);
+    preloadFaces(heroOf(stage.id));
     for (const v of stage.views) for (const file of [`scenes/${v.picture}`, ...(v.props ?? []).filter((p) => fits(this.facts, p.when)).map((p) => `people/${p.art}`)]) new Image().src = art(file);
     this.el.addEventListener('click', (e) => { if (!(e.target as Element).closest('button, dialog')) this.small.poke() || this.big.poke(); });
     addEventListener('keydown', this.key);
@@ -94,12 +102,13 @@ class StageRun {
   private async begin(): Promise<void> {
     this.go(this.stage.intro.view);
     this.hud.draw(this.clock);
-    if (this.stage.prologue && !this.hooks.before) await this.prologue(this.stage.prologue);
+    const fresh = this.hooks.before?.heard !== this.heard;
+    if (this.stage.prologue && (!this.hooks.before || (fresh && this.stage.calm))) await this.prologue(this.stage.prologue.filter((p) => typeof p === 'string' || fits(this.facts, p)).map((p) => (typeof p === 'string' ? p : p.text)));
     if (this.dead) return;
     await this.card();
     if (this.dead) return;
-    if (this.hooks.before?.heard !== this.heard) {
-      sound.music('dusk');
+    if (fresh) {
+      sound.music(this.stage.calm ? 'later' : 'dusk');
       const skip = h('button', { className: 'plain-button skip', type: 'button', textContent: 'ข้ามบทพูด' });
       this.el.append(skip);
       const skipped = new Promise<void>((r) => { skip.onclick = () => r(); });
@@ -142,7 +151,7 @@ class StageRun {
     const { stage } = this;
     const box = h('div', { className: 'card' },
       h('b', { className: 'digits', textContent: localTime(stage.localStart).slice(0, 5) }),
-      h('p', { textContent: stage.place }), h('h1', { textContent: stage.title }), h('small', { textContent: `อีก ${stage.tMinus / 60} นาที` }));
+      h('p', { textContent: stage.place }), h('h1', { textContent: stage.title }), h('small', { textContent: stage.calm ? 'สิบปีหลังจากนั้น' : `อีก ${stage.tMinus / 60} นาที` }));
     this.over.replaceChildren(box);
     sound.scene(this.view);
     sound.play('toll');
@@ -155,9 +164,9 @@ class StageRun {
   // ---------- exploring
 
   private reset(): void {
-    this.timed = settings.timer !== 'off';
+    this.timed = settings.timer !== 'off' && !this.stage.calm;
     this.facts = new Set(this.hooks.past);
-    this.clock = new StageClock(secondsFor(this.stage, this.facts), TIMER_SPEED[settings.timer]);
+    this.clock = new StageClock(secondsFor(this.stage, this.facts), this.stage.calm ? 0 : TIMER_SPEED[settings.timer]);
     this.talked = new Set();
     this.seen = new Set();
     this.hinted = new Set();
@@ -181,7 +190,7 @@ class StageRun {
     if (this.dead || !sign.isConnected) return;
     this.over.replaceChildren();
     sound.music(this.tune);
-    this.toast(this.timed ? 'ดูของไม่เสียเวลา แต่คุยกับคนใช้เวลา 10 วินาที' : 'ปิดการจับเวลาอยู่ ค่อย ๆ ดูได้เลย', 5200);
+    this.toast(this.timed ? 'ดูของไม่เสียเวลา แต่คุยกับคนใช้เวลา 10 วินาที' : this.stage.calm ? 'ไม่มีใครนับถอยหลังแล้ว แวะดูให้ครบทุกที่ได้เลย' : 'ปิดการจับเวลาอยู่ ค่อย ๆ ดูได้เลย', 5200);
     this.busy = false;
   }
 
@@ -189,7 +198,7 @@ class StageRun {
     const view = this.stage.views.find((v) => v.id === id)!;
     const spots = this.phase === 'explore' ? spotsIn(this.stage, id, this.facts) : [];
     this.view = id;
-    this.scene.show(view, spots, { tMinus: this.stage.tMinus, facts: this.facts, seen: this.seen });
+    this.scene.show(view, spots, { tMinus: this.stage.tMinus, facts: this.facts, seen: this.seen, calm: !!this.stage.calm, time: this.stage.localStart });
     sound.scene(id);
     this.panel.querySelectorAll<HTMLButtonElement>('.views button').forEach((b) => { b.ariaPressed = String(b.dataset.view === id); });
   }
@@ -199,14 +208,14 @@ class StageRun {
     const found = stage.notes.filter((n) => this.facts.has(n.fact));
     const notes = h('button', { className: 'tool', type: 'button', disabled: !found.length, ariaLabel: `สมุดจด ${found.length} แผ่น` }, icon('note'), h('span', { textContent: 'สมุดจด' }), found.length ? h('i', { textContent: String(found.length) }) : null);
     notes.onclick = () => this.openNotes();
-    const hint = h('button', { className: 'tool', type: 'button', ariaLabel: `คำใบ้ ใช้เวลา ${HINT_COST} วินาที` }, icon('hint'), h('span', { textContent: 'คำใบ้' }));
+    const hint = h('button', { className: 'tool', type: 'button', ariaLabel: stage.calm ? 'คำใบ้' : `คำใบ้ ใช้เวลา ${HINT_COST} วินาที` }, icon('hint'), h('span', { textContent: 'คำใบ้' }));
     hint.onclick = () => this.hint();
     const tabs = this.phase === 'puzzle' ? [] : [h('nav', { className: 'views', ariaLabel: 'ไปที่' }, ...stage.views.filter((v) => !v.story).map((v) => {
       const b = h('button', { type: 'button', textContent: v.name, data: { view: v.id }, ariaPressed: String(v.id === this.view) });
       b.onclick = () => { if (!this.busy && this.view !== v.id) { sound.play('step'); this.go(v.id); } };
       return b;
     }))];
-    this.panel.replaceChildren(this.hud.fuse,
+    this.panel.replaceChildren(stage.calm ? '' : this.hud.fuse,
       h('div', { className: 'goals' }, h('p', {}, this.phase === 'puzzle' ? stage.puzzle.task : stage.task, this.timed ? this.hud.remain : null),
         h('ul', {}, ...stage.goals.map((g) => h('li', { className: this.facts.has(g.fact) ? 'got' : '' }, icon(this.facts.has(g.fact) ? 'check' : g.icon), h('span', { textContent: g.name }))))),
       ...tabs,
@@ -275,6 +284,7 @@ class StageRun {
     const { puzzle } = this.stage;
     this.puzzle = PUZZLES[puzzle.id]({
       puzzle,
+      facts: this.facts,
       clock: () => this.clock.spent,
       playing: () => this.free,
       won: () => { this.busy = true; },
@@ -353,6 +363,7 @@ class StageRun {
     sound.music('choose');
     await this.say(this.big, this.stage.question.lines);
     if (this.dead) return;
+    if (this.stage.options.length === 1) { await this.result(this.stage.options[0]!); return; }
     const knows = secretFound(this.stage, this.facts);
     const list = h('div', { className: 'choices', data: { n: String(this.stage.options.length) }, vars: { '--n': this.stage.options.length } });
     const box = h('div', { className: 'choice', inert: true }, h('h2', { textContent: this.stage.question.ask }), list);
@@ -404,29 +415,31 @@ class StageRun {
     await this.say(this.small, option.lines);
     if (this.dead) return;
     this.dim();
-    const run = { left: this.clock.left, mistakes: this.mistakes, secret: secretFound(this.stage, this.facts), timed: this.timed };
+    const run = { left: this.clock.left, mistakes: this.mistakes, secret: secretFound(this.stage, this.facts), timed: this.timed, all: sawAll(this.stage, this.facts, this.seen) };
     const stars = starsFor(this.stage, run);
-    this.hooks.finished({ stars, choice: option.id, left: Math.round(run.left), heard: this.heard }, option);
+    const earned = this.hooks.finished({ stars, choice: option.id, left: Math.round(run.left), heard: this.heard }, option);
     sound.engine(false);
     if (this.stage.epilogue) await countToZero(this.over, this.stage.epilogue, () => this.dead);
+    if (this.stage.last && this.world) await endingPage(this.over, this.world, option.id, () => this.dead);
     if (this.dead) return;
     sound.music('after');
 
     const left = minutes(run.left);
     const why = [
-      !run.timed ? 'ปิดการจับเวลา' : stars[0] ? `เหลือเวลา ${left} นาที` : `เหลือเวลา ${left} ต้องเหลือ ${minutes(this.stage.timeStar)} ขึ้นไป`,
+      this.stage.calm ? (stars[0] ? 'แวะดูครบทุกที่' : 'ยังมีที่ที่ไม่ได้แวะดู') : !run.timed ? 'ปิดการจับเวลา' : stars[0] ? `เหลือเวลา ${left} นาที` : `เหลือเวลา ${left} ต้องเหลือ ${minutes(this.stage.timeStar)} ขึ้นไป`,
       run.mistakes ? this.stage.puzzle.slips.replace('{n}', String(run.mistakes)) : this.stage.puzzle.clean,
       run.secret ? `ความลับ: ${this.stage.secret.name}` : 'ยังมีความ\u2060ลับที่ไม่\u2060เจอ',
     ];
-    const last = !!this.stage.epilogue;
-    const next = h('button', { className: 'main-button', type: 'button', textContent: last ? 'ดูทั้งชั่วโมง' : 'ดูว่าส่งผลถึงใคร' });
+    const last = !!this.stage.epilogue || !!this.stage.last;
+    const next = h('button', { className: 'main-button', type: 'button', textContent: this.stage.last ? 'ดูการเดินทางของเปา' : last ? 'ดูทั้งชั่วโมง' : option.ripples.length ? 'ดูว่าส่งผลถึงใคร' : 'เดินทางต่อ' });
     const again = h('button', { className: 'plain-button', type: 'button', textContent: 'เล่นด่านนี้อีกครั้ง' });
     const box = h('section', { className: 'summary', ariaLabel: 'ผลของด่าน', inert: true },
-      h('h2', { textContent: this.stage.summary.title }), h('p', { textContent: `${this.stage.summary.lead}: ${option.title}` }),
+      h('h2', { textContent: this.stage.summary.title }), h('p', { textContent: this.stage.options.length > 1 ? `${this.stage.summary.lead}: ${option.title}` : this.stage.summary.lead }),
       h('ul', { className: 'stars' }, ...stars.map((on, i) => h('li', { className: on ? 'on' : '', vars: { '--i': i } }, jasmine(), h('span', { textContent: why[i]! })))),
       h('footer', {}, again, next));
     stars.forEach((on, i) => { if (on) setTimeout(() => { if (!this.dead) sound.play('star'); }, 500 + i * 380); });
     this.over.append(box);
+    earned.forEach((name, i) => setTimeout(() => { if (!this.dead) this.toast(`ได้ความทรงจำ: ${name}`, 5200, 'earned'); }, 1900 + i * 2400));
     void quiet().then(() => { box.inert = false; next.focus({ preventScroll: true }); });
     next.onclick = () => { if (last) { sound.play('tap'); box.replaceWith(recapPage(this.hooks.chapter(), () => this.hooks.leave(option))); } else this.hooks.leave(option); };
     again.onclick = () => this.replay();
@@ -484,12 +497,15 @@ class StageRun {
 
   // ---------- small things
 
-  private get heard(): number { return markOf(linesFor(this.stage.intro.lines, new Set(this.hooks.past)).map((l) => l.text)); }
+  private get heard(): number {
+    const past = new Set(this.hooks.past);
+    return markOf([...(this.stage.prologue ?? []).flatMap((p) => (typeof p !== 'string' && fits(past, p) ? [p.text] : [])), ...linesFor(this.stage.intro.lines, past).map((l) => l.text)]);
+  }
 
   private say(talk: Talk, lines: Line[]): Promise<void> { return talk.say(linesFor(lines, this.facts)); }
 
   /** After the flash nobody hurries any more. */
-  private get tune(): string { return this.stage.tMinus > FLASH_AT ? 'rush' : 'still'; }
+  private get tune(): string { return this.stage.calm ? 'later' : this.stage.tMinus > FLASH_AT ? 'rush' : 'still'; }
 
   /** Twelve minutes before the end the whole sky turns white, without a sound. */
   private flash(): void {

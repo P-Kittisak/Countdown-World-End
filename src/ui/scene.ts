@@ -1,9 +1,17 @@
 import { fits } from '../engine/explore';
 import type { Spot, View } from '../engine/types';
-import { art, h, icon, maliAt } from './dom';
+import { art, h, icon, maliAt, svg } from './dom';
 
 /** Every scene picture has this shape. */
 const RATIO = 1344 / 768;
+
+/** A station clock: twelve strokes, two hands. size is its height in percent of the picture, wide how round it looks from where we stand. */
+function clockFace({ at, size, wide = 1 }: NonNullable<View['clocks']>[number], time: number): HTMLElement {
+  const minute = (time / 60) % 60;
+  const hour = (time / 3600) % 12;
+  const face = svg(`<svg viewBox="-50 -50 100 100" preserveAspectRatio="none"><circle r="47"/>${Array.from({ length: 12 }, (_, i) => `<path d="M0-42V${i % 3 ? -35 : -31}" transform="rotate(${i * 30})" stroke-width="${i % 3 ? 3 : 5}"/>`).join('')}<path d="M0 6V-23" stroke-width="6.500" transform="rotate(${(hour * 30).toFixed(1)})"/><path d="M0 8V-36" stroke-width="4" transform="rotate(${(minute * 6).toFixed(1)})"/><circle r="3.500" class="pin-dot"/></svg>`);
+  return h('i', { className: 'clock-face', vars: { left: `${at[0]}%`, top: `${at[1]}%`, height: `${size}%`, '--wide': wide } }, face);
+}
 
 /** A picture with things to touch. Wider than the screen on phones, so it can be dragged sideways. */
 export class SceneView {
@@ -16,6 +24,8 @@ export class SceneView {
   private readonly pans = new Map<string, number>();
   private readonly watch = new ResizeObserver(() => this.fit());
   private view?: View;
+  /** Nothing costs time here. */
+  private calm = false;
   private width = 0;
   private x = 0;
   private glide = 0;
@@ -30,14 +40,16 @@ export class SceneView {
     this.watch.observe(this.el);
   }
 
-  show(view: View, spots: Spot[], opts: { tMinus: number; facts: ReadonlySet<string>; seen: ReadonlySet<string> }): void {
+  show(view: View, spots: Spot[], opts: { tMinus: number; facts: ReadonlySet<string>; seen: ReadonlySet<string>; calm?: boolean; time?: number }): void {
     const fresh = this.view?.id !== view.id;
     this.view = view;
+    this.calm = !!opts.calm;
     const src = `url("${art(`scenes/${view.picture}`)}")`;
     this.back.style.backgroundImage = src;
     this.pic.style.backgroundImage = src;
     this.layer.replaceChildren(this.pic,
       ...(view.star ? [maliAt(view.star, opts.tMinus)] : []),
+      ...(view.clocks ?? []).map((c) => clockFace(c, (opts.time ?? 0) + (c.off ?? 0))),
       ...(view.props ?? []).filter((p) => fits(opts.facts, p.when)).map((p) => h('div', { className: 'prop', data: { art: p.art }, vars: { left: `${p.at[0]}%`, top: `${p.at[1]}%`, height: `${p.height}%`, ...(p.flip && { '--flip': -1 }) } }, h('img', { src: art(`people/${p.art}`), alt: '', draggable: false }))),
       ...spots.map((s) => this.spot(s, opts.seen.has(s.id))),
     );
@@ -59,7 +71,7 @@ export class SceneView {
   private spot(s: Spot, seen: boolean): HTMLButtonElement {
     const el = h('button', {
       className: `spot${s.person ? ' person' : ''}${s.hidden ? ' glint' : ''}${seen ? ' seen' : ''}${this.view?.star?.join() === s.at.join() ? ' sky' : ''}${s.at[0] > 84 ? ' west' : s.at[0] < 14 ? ' east' : ''}`, type: 'button',
-      data: { spot: s.id }, vars: { left: `${s.at[0]}%`, top: `${s.at[1]}%` }, ariaLabel: s.person ? `คุยกับ${s.label} ใช้เวลา 10 วินาที` : s.label,
+      data: { spot: s.id }, vars: { left: `${s.at[0]}%`, top: `${s.at[1]}%` }, ariaLabel: s.person ? `คุยกับ${s.label}${this.calm ? '' : ' ใช้เวลา 10 วินาที'}` : s.label,
     }, h('i'), h('span', {}, s.label));
     el.onclick = () => this.onPick(s);
     // Reaching a spot with the keyboard brings it on screen.
